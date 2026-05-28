@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NL App Compiler Workbench</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b0d10;
+        --panel: #11151b;
+        --panel-2: #151b23;
+        --panel-3: #1b222c;
+        --line: #2a3441;
+        --ink: #edf2f7;
+        --muted: #95a3b8;
+        --soft: #c9d4e5;
+        --teal: #26d0a8;
+        --blue: #6aa8ff;
+        --amber: #ffca6a;
+        --rose: #ff6b8b;
+        --green: #69db7c;
+        --violet: #b197fc;
+        --shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      button, textarea, select {
+        font: inherit;
+      }
+      button {
+        border: 1px solid var(--line);
+        background: var(--panel-3);
+        color: var(--ink);
+        min-height: 36px;
+        border-radius: 8px;
+        padding: 0 12px;
+        cursor: pointer;
+      }
+      button.primary {
+        background: linear-gradient(135deg, #1f9f87, #2563eb);
+        border-color: transparent;
+        color: #ffffff;
+        font-weight: 760;
+      }
+      button.ghost {
+        background: transparent;
+      }
+      button.active {
+        border-color: var(--teal);
+        color: var(--teal);
+      }
+      select, textarea {
+        border: 1px solid var(--line);
+        background: #0e1217;
+        color: var(--ink);
+        border-radius: 8px;
+      }
+      textarea {
+        width: 100%;
+        resize: vertical;
+        min-height: 190px;
+        padding: 14px;
+        line-height: 1.45;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      select {
+        min-height: 36px;
+        padding: 0 10px;
+      }
+      .shell {
+        display: grid;
+        grid-template-columns: minmax(340px, 430px) minmax(0, 1fr);
+        height: 100vh;
+      }
+      .left {
+        border-right: 1px solid var(--line);
+        background: #0d1116;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        min-width: 0;
+      }
+      .brand, .topbar {
+        min-height: 66px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand h1 {
+        margin: 0;
+        font-size: 18px;
+        letter-spacing: 0;
+      }
+      .brand small, .topbar small {
+        color: var(--muted);
+        display: block;
+        margin-top: 3px;
+      }
+      .editor {
+        padding: 16px;
+        overflow: auto;
+        display: grid;
+        align-content: start;
+        gap: 14px;
+      }
+      .label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 760;
+        text-transform: uppercase;
+      }
+      .row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .row > * { flex: 1; }
+      .toggle {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: var(--soft);
+        font-size: 13px;
+      }
+      input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--teal);
+      }
+      .examples, .history {
+        display: grid;
+        gap: 8px;
+      }
+      .example, .history-item {
+        text-align: left;
+        min-height: 42px;
+        line-height: 1.35;
+        color: var(--soft);
+      }
+      .history-item {
+        display: grid;
+        gap: 3px;
+        padding: 10px;
+        background: var(--panel);
+      }
+      .history-item span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .main {
+        min-width: 0;
+        display: grid;
+        grid-template-rows: auto auto auto minmax(0, 1fr);
+      }
+      .status-pill {
+        border: 1px solid var(--line);
+        color: var(--muted);
+        border-radius: 999px;
+        padding: 6px 10px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .status-pill.ok { color: var(--green); border-color: rgba(105, 219, 124, 0.45); }
+      .status-pill.fail { color: var(--rose); border-color: rgba(255, 107, 139, 0.45); }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(100px, 1fr));
+        border-bottom: 1px solid var(--line);
+        background: var(--panel);
+      }
+      .metric {
+        min-width: 0;
+        padding: 14px 16px;
+        border-right: 1px solid var(--line);
+      }
+      .metric b {
+        display: block;
+        font-size: 19px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .metric span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .pipeline {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        gap: 1px;
+        background: var(--line);
+        border-bottom: 1px solid var(--line);
+      }
+      .stage-rail, .agent-rail {
+        background: #0f141a;
+        padding: 12px 14px;
+        min-width: 0;
+      }
+      .rail-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--muted);
+        font-size: 12px;
+        text-transform: uppercase;
+        font-weight: 760;
+        margin-bottom: 10px;
+      }
+      .stages, .agents {
+        display: flex;
+        gap: 8px;
+        overflow: auto;
+        padding-bottom: 2px;
+      }
+      .stage, .agent {
+        min-width: 132px;
+        border: 1px solid var(--line);
+        background: var(--panel-2);
+        border-radius: 8px;
+        padding: 9px;
+      }
+      .stage strong, .agent strong {
+        display: block;
+        font-size: 12px;
+        margin-bottom: 4px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .stage small, .agent small {
+        color: var(--muted);
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 999px;
+        padding: 3px 8px;
+        font-size: 11px;
+        border: 1px solid var(--line);
+        color: var(--muted);
+        margin-top: 7px;
+      }
+      .badge.passed { color: var(--green); border-color: rgba(105, 219, 124, 0.42); }
+      .badge.failed, .badge.blocked { color: var(--rose); border-color: rgba(255, 107, 139, 0.42); }
+      .badge.warning { color: var(--amber); border-color: rgba(255, 202, 106, 0.42); }
+      .tabs {
+        display: flex;
+        overflow-x: auto;
+        background: #0d1116;
+        border-bottom: 1px solid var(--line);
+      }
+      .tab {
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: var(--muted);
+        min-width: max-content;
+        min-height: 44px;
+      }
+      .tab.active {
+        color: var(--teal);
+        box-shadow: inset 0 -2px 0 var(--teal);
+      }
+      .content {
+        min-height: 0;
+        overflow: auto;
+        padding: 16px;
+        background:
+          radial-gradient(circle at 70% 10%, rgba(38, 208, 168, 0.08), transparent 28%),
+          var(--bg);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .panel {
+        grid-column: span 12;
+        background: rgba(17, 21, 27, 0.94);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+        min-width: 0;
+      }
+      .panel.half { grid-column: span 6; }
+      .panel.third { grid-column: span 4; }
+      .panel-head {
+        min-height: 42px;
+        padding: 11px 12px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .panel-head strong { font-size: 13px; }
+      .panel-body { padding: 12px; min-width: 0; }
+      .json-tree {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        line-height: 1.55;
+        color: var(--soft);
+        overflow: auto;
+      }
+      details.json-node {
+        padding-left: 14px;
+      }
+      details.json-node > summary {
+        cursor: pointer;
+        color: var(--blue);
+        list-style: none;
+      }
+      details.json-node > summary::before {
+        content: "▸";
+        color: var(--muted);
+        display: inline-block;
+        width: 14px;
+      }
+      details.json-node[open] > summary::before {
+        content: "▾";
+      }
+      .json-key { color: var(--teal); }
+      .json-string { color: #ffd166; }
+      .json-number { color: #8ecae6; }
+      .json-bool { color: var(--violet); }
+      .json-null { color: var(--muted); }
+      .kv-list {
+        display: grid;
+        gap: 8px;
+      }
+      .kv {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        border-bottom: 1px solid rgba(42, 52, 65, 0.65);
+        padding-bottom: 8px;
+      }
+      .kv span { color: var(--muted); }
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chip {
+        border: 1px solid var(--line);
+        background: var(--panel-2);
+        color: var(--soft);
+        border-radius: 999px;
+        padding: 5px 9px;
+        font-size: 12px;
+      }
+      .graph-toolbar {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .graph {
+        width: 100%;
+        min-height: 440px;
+        border: 1px solid var(--line);
+        background: #090c10;
+        border-radius: 8px;
+      }
+      .node circle {
+        stroke: rgba(255,255,255,0.24);
+        stroke-width: 1;
+      }
+      .node text {
+        fill: var(--ink);
+        font-size: 11px;
+        pointer-events: none;
+      }
+      .edge {
+        stroke: #4b5563;
+        stroke-width: 1.2;
+        opacity: 0.78;
+      }
+      .edge-label {
+        fill: var(--muted);
+        font-size: 10px;
+      }
+      .table-wrap {
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+      th, td {
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        padding: 8px;
+        vertical-align: top;
+      }
+      th { color: var(--muted); font-weight: 760; }
+      .empty {
+        color: var(--muted);
+        padding: 24px;
+        text-align: center;
+      }
+      @media (max-width: 1100px) {
+        .shell { grid-template-columns: 1fr; height: auto; min-height: 100vh; }
+        .left { border-right: 0; border-bottom: 1px solid var(--line); }
+        .pipeline { grid-template-columns: 1fr; }
+        .metrics { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
+        .panel.half, .panel.third { grid-column: span 12; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="left">
+        <div class="brand">
+          <div>
+            <h1>NL App Compiler</h1>
+            <small>Deterministic multi-agent workbench</small>
+          </div>
+          <span id="stateBadge" class="status-pill">No build</span>
+        </div>
+        <div class="editor">
+          <div class="label"><span>Prompt Editor</span><span id="buildId">fresh</span></div>
+          <textarea id="prompt">Build a CRM</textarea>
+          <div class="label"><span>Clarification</span><span id="ambiguityScore">-</span></div>
+          <textarea id="clarification" style="min-height: 78px" placeholder="Answer clarification questions or leave empty."></textarea>
+          <div class="row">
+            <select id="mode" aria-label="Compiler mode">
+              <option value="standard">Standard</option>
+              <option value="fast">Fast</option>
+              <option value="strict">Strict</option>
+            </select>
+            <select id="fault" aria-label="Repair simulation">
+              <option value="none">No fault</option>
+              <option value="missing_table">Missing table</option>
+              <option value="missing_endpoint">Missing endpoint</option>
+              <option value="bad_role">Bad role</option>
+            </select>
+          </div>
+          <label class="toggle"><input id="evolve" type="checkbox" checked /> Evolve current app</label>
+          <div class="row">
+            <button id="compile" class="primary">Compile</button>
+            <button id="eval" class="ghost">Evaluate</button>
+            <button id="reset" class="ghost">Reset</button>
+          </div>
+          <div class="label"><span>Examples</span></div>
+          <div id="examples" class="examples"></div>
+          <div class="label"><span>Build History</span><span id="historyCount">0</span></div>
+          <div id="history" class="history"></div>
+        </div>
+      </aside>
+      <main class="main">
+        <div class="topbar">
+          <div>
+            <strong>Compiler Output</strong>
+            <small id="subtitle">Ready</small>
+          </div>
+          <div class="row" style="flex: 0 0 auto">
+            <span id="resultStatus" class="status-pill">Idle</span>
+            <span id="runtimeStatus" class="status-pill">Runtime -</span>
+          </div>
+        </div>
+        <section class="metrics" id="metrics"></section>
+        <section class="pipeline">
+          <div class="stage-rail">
+            <div class="rail-title"><span>Pipeline Progress</span><span id="stageTotal">0 stages</span></div>
+            <div id="stages" class="stages"></div>
+          </div>
+          <div class="agent-rail">
+            <div class="rail-title"><span>Agent Flow</span><span id="agentTotal">0 agents</span></div>
+            <div id="agents" class="agents"></div>
+          </div>
+        </section>
+        <nav class="tabs" id="tabs"></nav>
+        <section class="content" id="content"></section>
+      </main>
+    </div>
+    <script>
+      const tabs = [
+        ["intent", "Intent Extraction"],
+        ["design", "System Design"],
+        ["database", "Database Schema"],
+        ["api", "API Schema"],
+        ["auth", "Auth Rules"],
+        ["validation", "Validation Report"],
+        ["repair", "Repair Log"],
+        ["runtime", "Runtime Execution"],
+        ["metrics", "Evaluation Metrics"],
+        ["graphs", "Architecture Graphs"]
+      ];
+      const state = {
+        result: null,
+        evaluation: null,
+        currentConfig: JSON.parse(localStorage.getItem("nlCompiler.currentConfig") || "null"),
+        activeTab: "intent",
+        activeGraph: "entityRelationships"
+      };
+
+      const $ = (selector) => document.querySelector(selector);
+
+      function escapeHtml(value) {
+        return String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+      }
+
+      function statusClass(status) {
+        if (status === true || status === "passed" || status === "ok") return "passed";
+        if (status === "warning") return "warning";
+        if (status === "blocked") return "blocked";
+        return status === false || status === "failed" ? "failed" : "";
+      }
+
+      function renderJson(value, label = "root", depth = 0) {
+        if (value === null) return `<span class="json-key">${escapeHtml(label)}</span>: <span class="json-null">null</span>`;
+        if (typeof value !== "object") {
+          const type = typeof value;
+          const cls = type === "string" ? "json-string" : type === "number" ? "json-number" : type === "boolean" ? "json-bool" : "json-null";
+          const display = type === "string" ? `"${escapeHtml(value)}"` : escapeHtml(value);
+          return `<span class="json-key">${escapeHtml(label)}</span>: <span class="${cls}">${display}</span>`;
+        }
+        const isArray = Array.isArray(value);
+        const entries = isArray ? value.map((item, index) => [index, item]) : Object.entries(value);
+        const preview = isArray ? `Array(${value.length})` : `Object(${entries.length})`;
+        const children = entries.map(([key, child]) => `<div>${renderJson(child, key, depth + 1)}</div>`).join("");
+        return `<details class="json-node" ${depth < 2 ? "open" : ""}><summary><span class="json-key">${escapeHtml(label)}</span> <span class="json-null">${preview}</span></summary>${children || '<span class="json-null">empty</span>'}</details>`;
+      }
+
+      function jsonPanel(title, value, klass = "") {
+        return `<section class="panel ${klass}"><div class="panel-head"><strong>${title}</strong><span class="badge passed">JSON</span></div><div class="panel-body"><div class="json-tree">${renderJson(value)}</div></div></section>`;
+      }
+
+      function tablePanel(title, rows, columns, klass = "") {
+        const body = rows.length
+          ? `<div class="table-wrap"><table><thead><tr>${columns.map((col) => `<th>${col.label}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr>${columns.map((col) => `<td>${escapeHtml(col.value(row) ?? "")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`
+          : `<div class="empty">No rows</div>`;
+        return `<section class="panel ${klass}"><div class="panel-head"><strong>${title}</strong><span class="badge">${rows.length}</span></div><div class="panel-body">${body}</div></section>`;
+      }
+
+      function renderMetrics() {
+        const metrics = state.result?.metrics || {};
+        const items = [
+          ["Latency", metrics.latencyMs != null ? `${metrics.latencyMs}ms` : "-"],
+          ["Runtime", metrics.runtimePassed ? "Passed" : "Failed"],
+          ["Ambiguity", metrics.ambiguityScore ?? "-"],
+          ["Repairs", metrics.repairActions ?? 0],
+          ["Migrations", metrics.migrationCount ?? 0],
+          ["Validation", metrics.validationFailures != null ? `${metrics.validationFailures}E / ${metrics.validationWarnings}W` : "-"]
+        ];
+        $("#metrics").innerHTML = items.map(([label, value]) => `<div class="metric"><b>${value}</b><span>${label}</span></div>`).join("");
+      }
+
+      function renderPipeline() {
+        const stages = state.result?.stages || [];
+        $("#stageTotal").textContent = `${stages.length} stages`;
+        $("#stages").innerHTML = stages.map((stage) => `
+          <div class="stage">
+            <strong>${escapeHtml(stage.name.replaceAll("_", " "))}</strong>
+            <small>${stage.latencyMs}ms</small>
+            <div class="badge ${statusClass(stage.status)}">${stage.status}</div>
+          </div>
+        `).join("");
+        const agents = state.result?.agents?.agents || [];
+        $("#agentTotal").textContent = `${agents.length} agents`;
+        $("#agents").innerHTML = agents.map((agent) => `
+          <div class="agent">
+            <strong>${escapeHtml(agent.name)}</strong>
+            <small>${agent.latencyMs}ms</small>
+            <div class="badge ${statusClass(agent.status)}">${agent.status}</div>
+          </div>
+        `).join("");
+      }
+
+      function renderHeader() {
+        const result = state.result;
+        const ok = Boolean(result?.ok);
+        $("#resultStatus").textContent = result ? (ok ? "Compiler OK" : "Compiler Failed") : "Idle";
+        $("#resultStatus").className = `status-pill ${ok ? "ok" : result ? "fail" : ""}`;
+        $("#runtimeStatus").textContent = result ? `Runtime ${result.runtime?.status || "-"}` : "Runtime -";
+        $("#runtimeStatus").className = `status-pill ${result?.runtime?.ok ? "ok" : result ? "fail" : ""}`;
+        $("#subtitle").textContent = result?.config?.app ? `${result.config.app.name} · ${result.config.app.productType}` : "Ready";
+        $("#buildId").textContent = result?.config?.buildId || "fresh";
+        $("#ambiguityScore").textContent = result?.ambiguity ? `score ${result.ambiguity.score}` : "-";
+        $("#stateBadge").textContent = state.currentConfig ? "Stateful" : "No build";
+        $("#stateBadge").className = `status-pill ${state.currentConfig ? "ok" : ""}`;
+      }
+
+      function renderTabs() {
+        $("#tabs").innerHTML = tabs.map(([id, label]) => `<button class="tab ${state.activeTab === id ? "active" : ""}" data-tab="${id}">${label}</button>`).join("");
+        document.querySelectorAll("[data-tab]").forEach((button) => {
+          button.addEventListener("click", () => {
+            state.activeTab = button.dataset.tab;
+            render();
+          });
+        });
+      }
+
+      function renderTabContent() {
+        const result = state.result;
+        if (!result) {
+          $("#content").innerHTML = `<div class="empty">Compile a prompt to inspect compiler output.</div>`;
+          return;
+        }
+        const config = result.config || {};
+        const tab = state.activeTab;
+        if (tab === "intent") {
+          $("#content").innerHTML = `<div class="grid">
+            ${jsonPanel("Intent", config.intent || {})}
+            ${jsonPanel("Ambiguity Plan", result.ambiguity || {}, "half")}
+            ${jsonPanel("Assumptions", config.source?.assumptions || [], "half")}
+          </div>`;
+        } else if (tab === "design") {
+          $("#content").innerHTML = `<div class="grid">
+            ${jsonPanel("System Architecture", config.architecture || {})}
+            ${jsonPanel("Evolution", result.evolution || {}, "half")}
+            ${tablePanel("Migration Log", result.evolution?.migrationLog || [], [
+              { label: "Type", value: (row) => row.type },
+              { label: "Target", value: (row) => row.target },
+              { label: "Safety", value: (row) => row.safety },
+              { label: "Description", value: (row) => row.description }
+            ], "half")}
+          </div>`;
+        } else if (tab === "database") {
+          $("#content").innerHTML = `<div class="grid">
+            ${tablePanel("Tables", config.database?.tables || [], [
+              { label: "Table", value: (row) => row.name },
+              { label: "Entity", value: (row) => row.entity },
+              { label: "Ownership", value: (row) => row.ownership },
+              { label: "Columns", value: (row) => row.columns.length },
+              { label: "Indexes", value: (row) => row.indexes.length }
+            ])}
+            ${jsonPanel("Database JSON", config.database || {})}
+          </div>`;
+        } else if (tab === "api") {
+          $("#content").innerHTML = `<div class="grid">
+            ${tablePanel("Endpoints", config.api?.endpoints || [], [
+              { label: "ID", value: (row) => row.id },
+              { label: "Method", value: (row) => row.method },
+              { label: "Path", value: (row) => row.path },
+              { label: "Auth", value: (row) => row.auth },
+              { label: "Handler", value: (row) => `${row.handler.action}:${row.handler.table || "none"}` }
+            ])}
+            ${jsonPanel("API JSON", config.api || {})}
+          </div>`;
+        } else if (tab === "auth") {
+          $("#content").innerHTML = `<div class="grid">
+            ${tablePanel("Roles", config.auth?.roles || [], [
+              { label: "Role", value: (row) => row.id },
+              { label: "Label", value: (row) => row.label },
+              { label: "Privileged", value: (row) => row.privileged },
+              { label: "Default Route", value: (row) => row.defaultRoute }
+            ], "half")}
+            ${jsonPanel("Permission Matrix", config.auth?.permissionMatrix || [], "half")}
+          </div>`;
+        } else if (tab === "validation") {
+          $("#content").innerHTML = `<div class="grid">
+            ${tablePanel("Compiler Checks", result.validation?.report?.checks || [], [
+              { label: "Check", value: (row) => row.name },
+              { label: "Status", value: (row) => row.status },
+              { label: "Errors", value: (row) => row.errors },
+              { label: "Warnings", value: (row) => row.warnings }
+            ])}
+            ${jsonPanel("Validation Report", result.validation || {})}
+          </div>`;
+        } else if (tab === "repair") {
+          $("#content").innerHTML = `<div class="grid">
+            ${tablePanel("Repair Actions", result.repairLog || [], [
+              { label: "Pass", value: (row) => row.pass },
+              { label: "Target", value: (row) => row.target },
+              { label: "Action", value: (row) => row.action },
+              { label: "Reason", value: (row) => row.reason }
+            ])}
+            ${jsonPanel("Agent Repair Output", result.agents?.agents?.find((agent) => agent.id === "repair_agent") || {})}
+          </div>`;
+        } else if (tab === "runtime") {
+          $("#content").innerHTML = `<div class="grid">
+            ${tablePanel("Runtime Checks", result.runtime?.checks || [], [
+              { label: "Check", value: (row) => row.name },
+              { label: "OK", value: (row) => row.ok },
+              { label: "Failures", value: (row) => (row.failures || []).join(", ") }
+            ])}
+            ${jsonPanel("Runtime Diagnostics", result.runtime || {})}
+          </div>`;
+        } else if (tab === "metrics") {
+          $("#content").innerHTML = `<div class="grid">
+            ${jsonPanel("Observability", result.observability || {}, "half")}
+            ${jsonPanel("Evaluation", state.evaluation || {}, "half")}
+          </div>`;
+        } else if (tab === "graphs") {
+          $("#content").innerHTML = renderGraphs(result.graphs || {});
+          drawGraph(result.graphs?.[state.activeGraph] || { nodes: [], edges: [] });
+        }
+      }
+
+      function renderGraphs(graphs) {
+        const labels = {
+          entityRelationships: "Entities",
+          apiDependencies: "API",
+          rbac: "RBAC",
+          pageEndpointMappings: "Pages",
+          runtimeExecution: "Runtime"
+        };
+        return `<div class="grid">
+          <section class="panel">
+            <div class="panel-head">
+              <strong>Architecture Visualization</strong>
+              <div class="graph-toolbar">
+                ${Object.keys(labels).map((id) => `<button class="${state.activeGraph === id ? "active" : ""}" data-graph="${id}">${labels[id]}</button>`).join("")}
+              </div>
+            </div>
+            <div class="panel-body"><svg id="graph" class="graph" viewBox="0 0 960 440" role="img"></svg></div>
+          </section>
+          ${jsonPanel("Graph JSON", graphs[state.activeGraph] || {})}
+        </div>`;
+      }
+
+      function drawGraph(graph) {
+        document.querySelectorAll("[data-graph]").forEach((button) => {
+          button.addEventListener("click", () => {
+            state.activeGraph = button.dataset.graph;
+            render();
+          });
+        });
+        const svg = $("#graph");
+        if (!svg) return;
+        const nodes = (graph.nodes || []).slice(0, 70);
+        const edges = (graph.edges || []).filter((edge) => nodes.some((node) => node.id === edge.from) && nodes.some((node) => node.id === edge.to)).slice(0, 110);
+        const centerX = 480;
+        const centerY = 220;
+        const radius = Math.min(180, 65 + nodes.length * 3);
+        const positions = {};
+        nodes.forEach((node, index) => {
+          const angle = (Math.PI * 2 * index) / Math.max(1, nodes.length);
+          positions[node.id] = { x: centerX + Math.cos(angle) * radius, y: centerY + Math.sin(angle) * radius };
+        });
+        const color = (node) => node.status === "failed" ? "var(--rose)" : node.type === "role" ? "var(--amber)" : node.type === "endpoint" ? "var(--blue)" : node.type === "page" ? "var(--violet)" : "var(--teal)";
+        svg.innerHTML = `
+          <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#4b5563"></path></marker></defs>
+          ${edges.map((edge) => {
+            const from = positions[edge.from], to = positions[edge.to];
+            if (!from || !to) return "";
+            const mx = (from.x + to.x) / 2;
+            const my = (from.y + to.y) / 2;
+            return `<line class="edge" x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}" marker-end="url(#arrow)"></line><text class="edge-label" x="${mx}" y="${my}">${escapeHtml(edge.label || "")}</text>`;
+          }).join("")}
+          ${nodes.map((node) => {
+            const pos = positions[node.id];
+            return `<g class="node"><circle cx="${pos.x}" cy="${pos.y}" r="18" fill="${color(node)}"></circle><text x="${pos.x + 24}" y="${pos.y + 4}">${escapeHtml(node.label || node.id).slice(0, 24)}</text></g>`;
+          }).join("")}
+        `;
+      }
+
+      async function compile() {
+        $("#subtitle").textContent = "Compiling...";
+        const body = {
+          prompt: $("#prompt").value,
+          mode: $("#mode").value,
+          simulate_fault: $("#fault").value,
+          use_state: $("#evolve").checked,
+          previous_config: $("#evolve").checked ? state.currentConfig : null,
+          clarification_response: $("#clarification").value || null
+        };
+        const response = await fetch("/api/compile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+        state.result = await response.json();
+        if (state.result.ok) {
+          state.currentConfig = state.result.config;
+          localStorage.setItem("nlCompiler.currentConfig", JSON.stringify(state.currentConfig));
+        }
+        await loadState();
+        render();
+      }
+
+      async function runEval() {
+        state.activeTab = "metrics";
+        render();
+        const response = await fetch("/api/evaluate");
+        state.evaluation = await response.json();
+        render();
+      }
+
+      async function resetState() {
+        await fetch("/api/reset", { method: "POST" });
+        state.currentConfig = null;
+        state.result = null;
+        localStorage.removeItem("nlCompiler.currentConfig");
+        await loadState();
+        render();
+      }
+
+      async function loadExamples() {
+        const response = await fetch("/api/examples");
+        const data = await response.json();
+        $("#examples").innerHTML = data.examples.map((example) => `<button class="example ghost" data-example="${escapeHtml(example)}">${escapeHtml(example)}</button>`).join("");
+        document.querySelectorAll("[data-example]").forEach((button) => {
+          button.addEventListener("click", () => {
+            $("#prompt").value = button.dataset.example;
+            compile();
+          });
+        });
+      }
+
+      async function loadState() {
+        const response = await fetch("/api/state");
+        const data = await response.json();
+        $("#historyCount").textContent = data.history.length;
+        $("#history").innerHTML = data.history.length
+          ? data.history.slice().reverse().map((item) => `<button class="history-item ghost"><strong>${escapeHtml(item.buildId || "build")}</strong><span>${escapeHtml(item.prompt).slice(0, 82)}</span></button>`).join("")
+          : `<div class="empty" style="padding: 12px">No builds yet</div>`;
+      }
+
+      function render() {
+        renderHeader();
+        renderMetrics();
+        renderPipeline();
+        renderTabs();
+        renderTabContent();
+      }
+
+      $("#compile").addEventListener("click", compile);
+      $("#eval").addEventListener("click", runEval);
+      $("#reset").addEventListener("click", resetState);
+
+      loadExamples();
+      loadState().then(() => {
+        if (!state.result) compile();
+      });
+    </script>
+  </body>
+</html>

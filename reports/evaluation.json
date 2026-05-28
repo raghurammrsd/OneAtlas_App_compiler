@@ -1,0 +1,347 @@
+{
+  "results": [
+    {
+      "category": "product",
+      "clarifications": [
+        "Which payment provider should be used in production?"
+      ],
+      "endpoints": 49,
+      "failureTypes": [],
+      "id": "product_01",
+      "latencyMs": 13.95,
+      "ok": true,
+      "pages": 8,
+      "prompt": "Build a CRM with login, contacts, dashboard, role-based access, and premium plan with payments. Admins can see analytics.",
+      "repairActions": 0,
+      "repairPasses": 0,
+      "runtimePassed": true,
+      "tables": 9
+    },
+    {
+      "category": "product",
+      "clarifications": [],
+      "endpoints": 28,
+      "failureTypes": [],
+      "id": "product_02",
+      "latencyMs": 8.35,
+      "ok": true,
+      "pages": 6,
+      "prompt": "Create an inventory tool for warehouse staff with products, stock levels, suppliers, reorder alerts, dashboard, and manager reports.",
+      "repairActions": 0,
+      "repairPasses": 0,
+      "runtimePassed": true,
+      "tables": 5
+    },
+    {
+      "category": "product",
+      "clarifications": [],
+      "endpoints": 22,
+      "failureTypes": [],
+      "id": "product_03",
+      "latencyMs": 6.47,
+      "ok": true,
+      "pages": 5,
+      "prompt": "Build a project management app with teams, projects, tasks, comments, owners, member permissions, and notifications.",
+      "repairActions": 0,
+      "repairPasses": 0,
+      "runtimePassed": true,
+      "tables": 4
+    },
+    {
+      "category": "product",
+      "clarifications": [],
+      "endpoints": 22,
+      "failureTypes": [],
+      "id": "product_04",
+      "latencyMs": 5.78,
+      "ok": true,
+      "pages": 5,
+      "prompt": "Create a support desk with customers, tickets, agents, ticket priorities, internal comments, dashboard, and email alerts.",
+      "repairActions": 0,
+      "repairPasses": 0,
+      "runtimePassed": true,
+      "tables": 4
+    },
+    {
+      "category": "product",
+      "clarifications": [
+        "Which payment provider should be used in production?"
+      ],
+      "endpoints": 38,
+      "failureTypes": [],
+      "id": "product_05",
+      "latencyMs": 7.2,
+      "ok": true,
+      "pages": 6,
+      "prompt": "Build a course platform with instructors, students, courses, lessons, enrollments, premium courses, and payments.",
+      "repairActions": 0,
+      "repairPasses": 0,
+      "runtimePassed": true,
+      "tables": 7
+    },
+    {
+      "category": "product",
+      "clarifications": [],
+      "endpoints": 32,
+      "failureTypes": [],
+      "id": "product_06",
+      "latencyMs": 5.93,
+      "ok": true,
+      "pages": 7,
+      "prompt": "Make a clinic booking system with patients, appointments, clinicians, staff role permissions, calendar, and reminders.",
+      "repairActions": 0,
+      "repairPasses": 0,
+      "runtimePassed": true,
+      "tables": 6
+    },
+    {
+      "category": "product",
+      "clarifications": [],
+      "endpoints": 30,
+      "failureTypes": [],
+      "id": "product_07",
+      "latencyMs": 7.34,
+      "ok": true,
+      "pages": 6,
+      "prompt": "Create a finance dashboard for accounts, transactions, invoices, expense categories, accountants, managers, and analytics.",
+      "repairActions": 2,
+      "repairPasses": 2,
+      "runtimePassed": true,
+      "tables": 6
+    },
+    {
+      "category": "product",
+      "clarifications": [
+        "Which payment provider should be used in production?"
+      ],
+      "endpoints": 40,
+      "failureTypes": [],
+      "id": "product_08",
+      "latencyMs": 8.28,
+      "ok": true,
+      "pages": 6,
+      "prompt": "Build a marketplace with vendors, listings, buyers, orders, payments, vendor dashboard, and admin moderation.",
+      "repairActions": 2,
+      "repairPasses": 2,
+      "runtimePassed": true,
+      "tables": 9
+    },
+    {
+      "category": "product",
+      "clarifications": [],
+      "endpoints": 29,
+      "failureTypes": [],
+      "id": "product_09",
+      "latencyMs": 6.62,
+      "ok": true,
+      "pages": 6,
+      "prompt": "Create a hiring pipeline with candidates, jobs, recruiters, hiring managers, interview notes, approval workflow, and dashboard.",
+      "repairActions": 2,
+      "repairPasses": 2,
+      "runtimePassed": true,
+      "tables": 7
+    },
+    {
+      "category": "product",
+      "clarifications": [
+        "Should privileged/admin areas require login even if the public experience does not?"
+      ],
+      "endpoints": 23,
+      "failureTypes": [],
+      "id": "product_10",
+      "latencyMs": 3.64,
+      "ok": true,
+      "pages": 5,
+      "prompt": "Build a public content CMS with authors, editors, posts, comments, publishing approval, and admin analytics.",
+      "repairActions": 0,
+      "repairPasses": 0,
+      "runtimePassed": true,
+      "tables": 5
+    },
+    {
+      "category": "edge",
+      "clarifications": [
+        "Which domain, primary users, and core records should this app manage?"
+      ],
+      "endpoints": 17,
+      "failureTypes": [],
+      "id": "edge_01",
+      "latencyMs": 2.42,
+      "ok": true,
+      "pages": 4,
+      "prompt": "Build an app.",
+      "repairActions": 0,
+      "repairPasses": 0,
+      "runtimePassed": true,
+      "tables": 3
+    },
+    {
+      "category": "edge",
+      "clarifications": [
+        "Should privileged/admin areas require login even if the public experience does not?"
+      ],
+      "endpoints": 23,
+      "failureTypes": [],
+      "id": "edge_02",
+      "latencyMs": 3.31,
+      "ok": true,
+      "pages": 5,
+      "prompt": "Make a public no-login portal, but admins need private analytics and role-based access.",
+      "repairActions": 0,
+      "repairPasses": 0,
+      "runtimePassed": true,
+      "tables": 4
+    },
+    {
+      "category": "edge",
+      "clarifications": [
+        "Which payment provider should be used in production?"
+      ],
+      "endpoints": 38,
+      "failureTypes": [],
+      "id": "edge_03",
+      "latencyMs": 4.09,
+      "ok": true,
+      "pages": 6,
+      "prompt": "Build a free-only learning platform with premium subscriptions and payments.",
+      "repairActions": 0,
+      "repairPasses": 0,
+      "runtimePassed": true,
+      "tables": 7
+    },
+    {
+      "category": "edge",
+      "clarifications": [],
+      "endpoints": 23,
+      "failureTypes": [],
+      "id": "edge_04",
+      "latencyMs": 2.87,
+      "ok": true,
+      "pages": 5,
+      "prompt": "Create something for tracking stuff with reports.",
+      "repairActions": 0,
+      "repairPasses": 0,
+      "runtimePassed": true,
+      "tables": 4
+    },
+    {
+      "category": "edge",
+      "clarifications": [
+        "Which payment provider should be used in production?"
+      ],
+      "endpoints": 43,
+      "failureTypes": [],
+      "id": "edge_05",
+      "latencyMs": 4.53,
+      "ok": true,
+      "pages": 7,
+      "prompt": "Build a CRM but only mention a dashboard and payments, no contacts.",
+      "repairActions": 0,
+      "repairPasses": 0,
+      "runtimePassed": true,
+      "tables": 8
+    },
+    {
+      "category": "edge",
+      "clarifications": [
+        "Should privileged/admin areas require login even if the public experience does not?"
+      ],
+      "endpoints": 33,
+      "failureTypes": [],
+      "id": "edge_06",
+      "latencyMs": 5.7,
+      "ok": true,
+      "pages": 6,
+      "prompt": "Create a booking app where guests can book without login and staff manage appointments with permissions.",
+      "repairActions": 6,
+      "repairPasses": 2,
+      "runtimePassed": true,
+      "tables": 8
+    },
+    {
+      "category": "edge",
+      "clarifications": [
+        "Which payment provider should be used in production?"
+      ],
+      "endpoints": 40,
+      "failureTypes": [],
+      "id": "edge_07",
+      "latencyMs": 6.21,
+      "ok": true,
+      "pages": 6,
+      "prompt": "Build a marketplace with vendors and orders, but don't use payments yet and keep payment tables ready.",
+      "repairActions": 2,
+      "repairPasses": 2,
+      "runtimePassed": true,
+      "tables": 8
+    },
+    {
+      "category": "edge",
+      "clarifications": [],
+      "endpoints": 49,
+      "failureTypes": [],
+      "id": "edge_08",
+      "latencyMs": 7.38,
+      "ok": true,
+      "pages": 8,
+      "prompt": "I need a dashboard for leads, tickets, invoices, courses, and patients.",
+      "repairActions": 2,
+      "repairPasses": 2,
+      "runtimePassed": true,
+      "tables": 10
+    },
+    {
+      "category": "edge",
+      "clarifications": [],
+      "endpoints": 27,
+      "failureTypes": [],
+      "id": "edge_09",
+      "latencyMs": 3.3,
+      "ok": true,
+      "pages": 6,
+      "prompt": "Make a tool for doctors; patients are public but medical notes are private to staff.",
+      "repairActions": 0,
+      "repairPasses": 0,
+      "runtimePassed": true,
+      "tables": 5
+    },
+    {
+      "category": "edge",
+      "clarifications": [
+        "Should privileged/admin areas require login even if the public experience does not?"
+      ],
+      "endpoints": 17,
+      "failureTypes": [],
+      "id": "edge_10",
+      "latencyMs": 2.75,
+      "ok": true,
+      "pages": 4,
+      "prompt": "Build a content app with publishing, approval, comments, export, and no authentication.",
+      "repairActions": 0,
+      "repairPasses": 0,
+      "runtimePassed": true,
+      "tables": 4
+    }
+  ],
+  "summary": {
+    "avgLatencyMs": 5.81,
+    "avgRepairPasses": 0.6,
+    "edgeSuccessRate": 100.0,
+    "failureTypeCounts": {},
+    "productSuccessRate": 100.0,
+    "runtimePassRate": 100.0,
+    "successRate": 100.0,
+    "successes": 20,
+    "total": 20,
+    "totalRepairActions": 16
+  },
+  "tradeoff": {
+    "currentRun": {
+      "avgDeterministicOps": 43.15,
+      "estimatedLlmCalls": 0
+    },
+    "fast": "One deterministic pass, no repair fault injection; lowest latency, acceptable for clear prompts.",
+    "standard": "Deterministic generation plus targeted repair and runtime execution; default path used for metrics.",
+    "strict": "Same compiler path with room to increase repair pass budget or add external LLM regeneration for unresolved gaps."
+  }
+}
