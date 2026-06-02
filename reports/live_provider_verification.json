@@ -1,0 +1,129 @@
+{
+  "failures": [
+    {
+      "attempt": 1,
+      "error": "GROQ_API_KEY is not configured",
+      "fallbackUsed": false,
+      "model": "llama-3.1-8b-instant",
+      "provider": "groq",
+      "retryable": false,
+      "stage": "intent"
+    },
+    {
+      "attempt": 1,
+      "error": "gemini network error: [Errno 8] nodename nor servname provided, or not known",
+      "fallbackUsed": true,
+      "model": "gemini-1.5-flash",
+      "provider": "gemini",
+      "retryable": true,
+      "stage": "intent"
+    },
+    {
+      "attempt": 1,
+      "error": "OPENROUTER_API_KEY is not configured",
+      "fallbackUsed": true,
+      "model": "meta-llama/llama-3.1-8b-instruct:free",
+      "provider": "openrouter",
+      "retryable": false,
+      "stage": "intent"
+    }
+  ],
+  "generatedAt": "2026-06-02T07:48:56.107202+00:00",
+  "note": "If API keys are absent, this verifies live-mode routing/fallback instrumentation but cannot prove successful external provider responses.",
+  "records": [
+    {
+      "attempt": 1,
+      "costUsd": 1e-06,
+      "error": "GROQ_API_KEY is not configured",
+      "fallbackUsed": false,
+      "latencyMs": 0.01,
+      "model": "llama-3.1-8b-instant",
+      "provider": "groq",
+      "providerChain": [
+        "groq:llama-3.1-8b-instant",
+        "gemini:gemini-1.5-flash",
+        "openrouter:meta-llama/llama-3.1-8b-instruct:free"
+      ],
+      "source": "llm",
+      "stage": "intent",
+      "status": "retry",
+      "tokens": 10
+    },
+    {
+      "attempt": 1,
+      "costUsd": 2e-06,
+      "error": "gemini network error: [Errno 8] nodename nor servname provided, or not known",
+      "fallbackUsed": true,
+      "latencyMs": 28.07,
+      "model": "gemini-1.5-flash",
+      "provider": "gemini",
+      "providerChain": [
+        "groq:llama-3.1-8b-instant",
+        "gemini:gemini-1.5-flash",
+        "openrouter:meta-llama/llama-3.1-8b-instruct:free"
+      ],
+      "source": "llm",
+      "stage": "intent",
+      "status": "fallback",
+      "tokens": 10
+    },
+    {
+      "attempt": 1,
+      "costUsd": 0.0,
+      "error": "OPENROUTER_API_KEY is not configured",
+      "fallbackUsed": true,
+      "latencyMs": 0.01,
+      "model": "meta-llama/llama-3.1-8b-instruct:free",
+      "provider": "openrouter",
+      "providerChain": [
+        "groq:llama-3.1-8b-instant",
+        "gemini:gemini-1.5-flash",
+        "openrouter:meta-llama/llama-3.1-8b-instruct:free"
+      ],
+      "source": "llm",
+      "stage": "intent",
+      "status": "fallback",
+      "tokens": 10
+    },
+    {
+      "attempt": 1,
+      "costUsd": 0.0,
+      "error": "OPENROUTER_API_KEY is not configured",
+      "fallbackUsed": true,
+      "latencyMs": 0.0,
+      "model": "meta-llama/llama-3.1-8b-instruct:free",
+      "provider": "openrouter",
+      "providerChain": [
+        "groq:llama-3.1-8b-instant",
+        "gemini:gemini-1.5-flash",
+        "openrouter:meta-llama/llama-3.1-8b-instruct:free"
+      ],
+      "source": "deterministic_fallback",
+      "stage": "intent",
+      "status": "failed",
+      "tokens": 10
+    }
+  ],
+  "summary": {
+    "actualProviderCallSucceeded": false,
+    "attemptedProviders": [
+      "gemini",
+      "groq",
+      "openrouter"
+    ],
+    "configuredKeys": {
+      "gemini": true,
+      "groq": false,
+      "openrouter": false
+    },
+    "failureCount": 3,
+    "fallbackBehaviorVerified": true,
+    "finalStatus": "failed",
+    "liveModeForcedForVerification": true,
+    "providerChain": [
+      "groq:llama-3.1-8b-instant",
+      "gemini:gemini-1.5-flash",
+      "openrouter:meta-llama/llama-3.1-8b-instruct:free"
+    ]
+  }
+}

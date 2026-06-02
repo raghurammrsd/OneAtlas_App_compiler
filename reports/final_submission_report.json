@@ -1,0 +1,99 @@
+{
+  "artifacts": {
+    "domainAccuracyReport": "reports/domain_accuracy_report.json",
+    "evaluationLog": "reports/oneatlas_evaluation.json",
+    "finalSubmissionReport": "reports/final_submission_report.json"
+  },
+  "domainAccuracySummary": {
+    "averageCostUsd": 0.001686,
+    "averageLatencyMs": 10.59,
+    "domainAccuracy": 100.0,
+    "domainCorrectRate": 100.0,
+    "failed": 0,
+    "forbiddenEntityPassRate": 100.0,
+    "passed": 12,
+    "repairCount": 4,
+    "repairStrategyCounts": {
+      "domain_repair": 4
+    },
+    "requiredEntityPassRate": 100.0,
+    "runtimePassRate": 100.0,
+    "total": 12
+  },
+  "evaluationSummary": {
+    "averageCostUsd": 0.001357,
+    "averageLatencyMs": 10.98,
+    "edgeSuccessRate": 100.0,
+    "failureCount": 0,
+    "failures": 0,
+    "integrationDetectionRate": 100.0,
+    "mostCommonFailureType": null,
+    "providerStatistics": {
+      "byProvider": {
+        "groq": 36
+      },
+      "byStage": {
+        "appspec": 12,
+        "intent": 12,
+        "schema": 12
+      },
+      "byStatus": {
+        "simulated": 36
+      },
+      "estimatedUsd": 0.016287,
+      "failures": 0,
+      "records": 36,
+      "totalTokens": 25006
+    },
+    "repairCount": 2,
+    "repairStrategyCounts": {
+      "domain_repair": 2
+    },
+    "runtimePassRate": 100.0,
+    "standardSuccessRate": 100.0,
+    "successRate": 100.0,
+    "successes": 12,
+    "total": 12,
+    "weakestStage": null
+  },
+  "generatedAt": "2026-06-02T07:48:55.209670+00:00",
+  "mode": "deterministic offline unless ONEATLAS_LIVE_AI=1 is set",
+  "submissionReadiness": {
+    "remainingWeaknesses": [
+      "Live provider calls require user-supplied API keys and were not exercised in offline CI.",
+      "The compiler uses deterministic builders after provider calls to preserve executable guarantees; live model JSON is advisory rather than the source of truth."
+    ],
+    "status": "ready_for_submission_demo",
+    "strengths": [
+      "Deterministic multi-stage compiler pipeline with isolated intent, schema, AppSpec, validation, repair, and runtime stages.",
+      "Config-driven Groq, Gemini, and OpenRouter provider chain with offline determinism and live mode fallback.",
+      "Domain-first intent extraction with evidence, confidence, clarification questions, and domain repair.",
+      "Evaluation and adversarial reports include actual numbers and are generated from local pipeline runs."
+    ]
+  },
+  "summary": {
+    "averageCostUsd": 0.001521,
+    "averageLatencyMs": 10.79,
+    "domainAccuracy": 100.0,
+    "providerStatistics": {
+      "byProvider": {
+        "groq": 36
+      },
+      "byStage": {
+        "appspec": 12,
+        "intent": 12,
+        "schema": 12
+      },
+      "byStatus": {
+        "simulated": 36
+      },
+      "estimatedUsd": 0.016287,
+      "failures": 0,
+      "records": 36,
+      "totalTokens": 25006
+    },
+    "repairCount": 6,
+    "runtimePassRate": 100.0,
+    "successRate": 100.0
+  }
+}

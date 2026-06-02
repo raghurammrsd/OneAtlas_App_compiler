@@ -3,12 +3,19 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+from dotenv import load_dotenv
 
+load_dotenv()
+
+from .app_compiler.appspec_final_reports import generate_final_review_report
+from .app_compiler.appspec_jobs import create_generation_job, get_current_appspec, get_generation_job, manual_repair, reset_jobs, sse_event_stream
+from .app_compiler.appspec_models import GenerateRequest, ManualRepairRequest
 from .app_compiler.evaluation import evaluate_dataset
+from .app_compiler.integration_registry import get_integration_registry
 from .app_compiler.models import CompileRequest, CompileResponse
 from .app_compiler.pipeline import compile_app
 from .app_compiler.runtime import execute_runtime
@@ -74,6 +81,79 @@ def compile_endpoint(request: CompileRequest) -> dict[str, Any]:
     return result
 
 
+@app.post("/api/generate")
+def generate_endpoint(request: GenerateRequest) -> dict[str, str]:
+    prompt = request.prompt
+    if request.clarification_response:
+        prompt = f"{prompt}\nClarification: {request.clarification_response}"
+    previous_spec = None
+    if request.previous_job_id:
+        previous_job = get_generation_job(request.previous_job_id)
+        if previous_job and previous_job.get("result"):
+            previous_spec = previous_job["result"].get("appSpec")
+    if request.use_state and previous_spec is None:
+        previous_spec = get_current_appspec()
+    return create_generation_job(prompt, previous_spec)
+
+
+@app.get("/api/generate/{job_id}")
+def generate_status_endpoint(job_id: str) -> dict[str, Any]:
+    job = get_generation_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Generation job not found.")
+    result = job.get("result") or {}
+    return {
+        "jobId": job["jobId"],
+        "status": job["status"],
+        "prompt": job["prompt"],
+        "createdAt": job["createdAt"],
+        "updatedAt": job["updatedAt"],
+        "events": job["events"],
+        "error": job["error"],
+        "appSpec": result.get("appSpec"),
+        "intent": result.get("intent"),
+        "dataSchema": result.get("dataSchema"),
+        "validation": result.get("validation"),
+        "repairLog": result.get("repairLog", []),
+        "costBreakdown": result.get("costBreakdown", {}),
+        "latency": result.get("metrics", {}),
+        "runtime": result.get("runtime", {}),
+        "metrics": result.get("metrics", {}),
+        "generationMetadata": result.get("generationMetadata", {}),
+        "domainDiagnostics": result.get("domainDiagnostics", {}),
+        "agents": result.get("agents", {}),
+        "graphs": result.get("graphs", {}),
+        "result": result,
+    }
+
+
+@app.get("/api/generate/{job_id}/stream")
+def generate_stream_endpoint(job_id: str) -> StreamingResponse:
+    if not get_generation_job(job_id):
+        raise HTTPException(status_code=404, detail="Generation job not found.")
+    return StreamingResponse(sse_event_stream(job_id), media_type="text/event-stream")
+
+
+@app.post("/api/generate/{job_id}/repair")
+def generate_repair_endpoint(job_id: str, request: ManualRepairRequest) -> dict[str, Any]:
+    return manual_repair(job_id, request.stage, request.output, request.errorHint)
+
+
+@app.post("/api/repair")
+def repair_endpoint(request: ManualRepairRequest) -> dict[str, Any]:
+    return manual_repair(request.jobId, request.stage, request.output, request.errorHint)
+
+
+@app.get("/api/integrations")
+def integrations_endpoint() -> dict[str, Any]:
+    return get_integration_registry()
+
+
+@app.get("/api/evaluation")
+def oneatlas_evaluation_endpoint() -> dict[str, Any]:
+    return generate_final_review_report(write_report=True)
+
+
 @app.post("/api/validate")
 def validate_endpoint(config: dict[str, Any]) -> dict[str, Any]:
     return validate_config(config)
@@ -102,6 +182,7 @@ def state_endpoint() -> dict[str, Any]:
 def reset_endpoint() -> dict[str, Any]:
     WORKBENCH_STATE["current_config"] = None
     WORKBENCH_STATE["history"] = []
+    reset_jobs()
     return {"ok": True, "message": "Workbench state reset."}
 
 

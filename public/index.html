@@ -176,7 +176,7 @@
       .status-pill.fail { color: var(--rose); border-color: rgba(255, 107, 139, 0.45); }
       .metrics {
         display: grid;
-        grid-template-columns: repeat(6, minmax(100px, 1fr));
+        grid-template-columns: repeat(8, minmax(96px, 1fr));
         border-bottom: 1px solid var(--line);
         background: var(--panel);
       }
@@ -354,6 +354,23 @@
         flex-wrap: wrap;
         gap: 8px;
       }
+      .chat-box {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        border-radius: 8px;
+        padding: 10px;
+        display: grid;
+        gap: 8px;
+      }
+      .chat-bubble {
+        border: 1px solid rgba(106, 168, 255, 0.35);
+        background: rgba(106, 168, 255, 0.08);
+        color: var(--soft);
+        border-radius: 8px;
+        padding: 9px 10px;
+        line-height: 1.35;
+        font-size: 13px;
+      }
       .chip {
         border: 1px solid var(--line);
         background: var(--panel-2);
@@ -426,16 +443,17 @@
       <aside class="left">
         <div class="brand">
           <div>
-            <h1>NL App Compiler</h1>
-            <small>Deterministic multi-agent workbench</small>
+            <h1>OneAtlas Compiler</h1>
+            <small>Runtime-aware AppSpec workbench</small>
           </div>
           <span id="stateBadge" class="status-pill">No build</span>
         </div>
         <div class="editor">
           <div class="label"><span>Prompt Editor</span><span id="buildId">fresh</span></div>
-          <textarea id="prompt">Build a CRM</textarea>
+          <textarea id="prompt">Build a CRM for a real estate agency. Agents manage leads, properties, and deals. Admin sees analytics. WhatsApp notifications when a deal closes.</textarea>
           <div class="label"><span>Clarification</span><span id="ambiguityScore">-</span></div>
           <textarea id="clarification" style="min-height: 78px" placeholder="Answer clarification questions or leave empty."></textarea>
+          <div id="clarificationPrompt"></div>
           <div class="row">
             <select id="mode" aria-label="Compiler mode">
               <option value="standard">Standard</option>
@@ -464,7 +482,7 @@
       <main class="main">
         <div class="topbar">
           <div>
-            <strong>Compiler Output</strong>
+            <strong>AppSpec Compiler Output</strong>
             <small id="subtitle">Ready</small>
           </div>
           <div class="row" style="flex: 0 0 auto">
@@ -494,6 +512,7 @@
         ["database", "Database Schema"],
         ["api", "API Schema"],
         ["auth", "Auth Rules"],
+        ["integrations", "Integrations"],
         ["validation", "Validation Report"],
         ["repair", "Repair Log"],
         ["runtime", "Runtime Execution"],
@@ -502,16 +521,18 @@
       ];
       const state = {
         result: null,
+        job: null,
+        events: [],
         evaluation: null,
-        currentConfig: JSON.parse(localStorage.getItem("nlCompiler.currentConfig") || "null"),
+        integrations: null,
         activeTab: "intent",
-        activeGraph: "entityRelationships"
+        activeGraph: "entityRelationships",
+        currentJobId: localStorage.getItem("oneAtlas.currentJobId")
       };
-
       const $ = (selector) => document.querySelector(selector);
 
       function escapeHtml(value) {
-        return String(value)
+        return String(value ?? "")
           .replaceAll("&", "&amp;")
           .replaceAll("<", "&lt;")
           .replaceAll(">", "&gt;")
@@ -519,18 +540,17 @@
       }
 
       function statusClass(status) {
-        if (status === true || status === "passed" || status === "ok") return "passed";
+        if (status === true || status === "complete" || status === "passed" || status === "ok") return "passed";
         if (status === "warning") return "warning";
         if (status === "blocked") return "blocked";
         return status === false || status === "failed" ? "failed" : "";
       }
 
       function renderJson(value, label = "root", depth = 0) {
-        if (value === null) return `<span class="json-key">${escapeHtml(label)}</span>: <span class="json-null">null</span>`;
+        if (value === null || value === undefined) return `<span class="json-key">${escapeHtml(label)}</span>: <span class="json-null">null</span>`;
         if (typeof value !== "object") {
-          const type = typeof value;
-          const cls = type === "string" ? "json-string" : type === "number" ? "json-number" : type === "boolean" ? "json-bool" : "json-null";
-          const display = type === "string" ? `"${escapeHtml(value)}"` : escapeHtml(value);
+          const cls = typeof value === "string" ? "json-string" : typeof value === "number" ? "json-number" : typeof value === "boolean" ? "json-bool" : "json-null";
+          const display = typeof value === "string" ? `"${escapeHtml(value)}"` : escapeHtml(value);
           return `<span class="json-key">${escapeHtml(label)}</span>: <span class="${cls}">${display}</span>`;
         }
         const isArray = Array.isArray(value);
@@ -545,58 +565,94 @@
       }
 
       function tablePanel(title, rows, columns, klass = "") {
-        const body = rows.length
-          ? `<div class="table-wrap"><table><thead><tr>${columns.map((col) => `<th>${col.label}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr>${columns.map((col) => `<td>${escapeHtml(col.value(row) ?? "")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`
+        const items = Array.isArray(rows) ? rows : [];
+        const body = items.length
+          ? `<div class="table-wrap"><table><thead><tr>${columns.map((col) => `<th>${col.label}</th>`).join("")}</tr></thead><tbody>${items.map((row) => `<tr>${columns.map((col) => `<td>${escapeHtml(col.value(row) ?? "")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`
           : `<div class="empty">No rows</div>`;
-        return `<section class="panel ${klass}"><div class="panel-head"><strong>${title}</strong><span class="badge">${rows.length}</span></div><div class="panel-body">${body}</div></section>`;
+        return `<section class="panel ${klass}"><div class="panel-head"><strong>${title}</strong><span class="badge">${items.length}</span></div><div class="panel-body">${body}</div></section>`;
+      }
+
+      function appSpec() {
+        return state.result?.appSpec || {};
+      }
+
+      function firstProviderRecord() {
+        return state.result?.costBreakdown?.records?.[0] || null;
       }
 
       function renderMetrics() {
         const metrics = state.result?.metrics || {};
+        const cost = state.result?.costBreakdown || {};
+        const intent = state.result?.intent || {};
+        const provider = firstProviderRecord();
         const items = [
+          ["Domain", intent.domain || "-"],
+          ["Confidence", intent.confidence != null ? `${Math.round(Number(intent.confidence) * 100)}%` : "-"],
+          ["Provider", provider ? `${provider.provider}/${provider.status}` : "-"],
           ["Latency", metrics.latencyMs != null ? `${metrics.latencyMs}ms` : "-"],
-          ["Runtime", metrics.runtimePassed ? "Passed" : "Failed"],
-          ["Ambiguity", metrics.ambiguityScore ?? "-"],
-          ["Repairs", metrics.repairActions ?? 0],
-          ["Migrations", metrics.migrationCount ?? 0],
-          ["Validation", metrics.validationFailures != null ? `${metrics.validationFailures}E / ${metrics.validationWarnings}W` : "-"]
+          ["Runtime", state.result?.runtime?.ok ? "Passed" : state.result ? "Failed" : "-"],
+          ["Repairs", metrics.repairCount ?? 0],
+          ["Cost", cost.estimatedUsd != null ? `$${cost.estimatedUsd}` : "-"],
+          ["Validation", state.result?.validation?.counts ? `${state.result.validation.counts.errors}E / ${state.result.validation.counts.warnings}W` : "-"]
         ];
-        $("#metrics").innerHTML = items.map(([label, value]) => `<div class="metric"><b>${value}</b><span>${label}</span></div>`).join("");
+        $("#metrics").innerHTML = items.map(([label, value]) => `<div class="metric"><b>${escapeHtml(value)}</b><span>${label}</span></div>`).join("");
       }
 
       function renderPipeline() {
-        const stages = state.result?.stages || [];
+        const stages = state.result?.stages || liveStages();
         $("#stageTotal").textContent = `${stages.length} stages`;
         $("#stages").innerHTML = stages.map((stage) => `
           <div class="stage">
-            <strong>${escapeHtml(stage.name.replaceAll("_", " "))}</strong>
-            <small>${stage.latencyMs}ms</small>
-            <div class="badge ${statusClass(stage.status)}">${stage.status}</div>
+            <strong>${escapeHtml(String(stage.name || stage.stage).replaceAll("_", " "))}</strong>
+            <small>${stage.latencyMs != null ? `${stage.latencyMs}ms` : "running"}</small>
+            <div class="badge ${statusClass(stage.status)}">${escapeHtml(stage.status || "running")}</div>
           </div>
         `).join("");
-        const agents = state.result?.agents?.agents || [];
+        const agents = state.result?.agents?.agents || stages.map((stage) => ({ name: stage.agent || `${stage.name || stage.stage} Agent`, latencyMs: stage.latencyMs, status: stage.status || "running" }));
         $("#agentTotal").textContent = `${agents.length} agents`;
         $("#agents").innerHTML = agents.map((agent) => `
           <div class="agent">
             <strong>${escapeHtml(agent.name)}</strong>
-            <small>${agent.latencyMs}ms</small>
-            <div class="badge ${statusClass(agent.status)}">${agent.status}</div>
+            <small>${agent.latencyMs != null ? `${agent.latencyMs}ms` : "streaming"}</small>
+            <div class="badge ${statusClass(agent.status)}">${escapeHtml(agent.status || "running")}</div>
           </div>
         `).join("");
       }
 
+      function liveStages() {
+        const byStage = {};
+        for (const event of state.events) {
+          if (!["intent", "schema", "appspec", "runtime"].includes(event.stage)) continue;
+          byStage[event.stage] = byStage[event.stage] || { name: event.stage, status: "running" };
+          if (event.event === "stage_complete") byStage[event.stage].status = "complete";
+          if (event.event === "stage_failed") byStage[event.stage].status = "failed";
+          if (event.payload?.latencyMs != null) byStage[event.stage].latencyMs = event.payload.latencyMs;
+        }
+        return Object.values(byStage);
+      }
+
       function renderHeader() {
-        const result = state.result;
-        const ok = Boolean(result?.ok);
-        $("#resultStatus").textContent = result ? (ok ? "Compiler OK" : "Compiler Failed") : "Idle";
-        $("#resultStatus").className = `status-pill ${ok ? "ok" : result ? "fail" : ""}`;
-        $("#runtimeStatus").textContent = result ? `Runtime ${result.runtime?.status || "-"}` : "Runtime -";
-        $("#runtimeStatus").className = `status-pill ${result?.runtime?.ok ? "ok" : result ? "fail" : ""}`;
-        $("#subtitle").textContent = result?.config?.app ? `${result.config.app.name} · ${result.config.app.productType}` : "Ready";
-        $("#buildId").textContent = result?.config?.buildId || "fresh";
-        $("#ambiguityScore").textContent = result?.ambiguity ? `score ${result.ambiguity.score}` : "-";
-        $("#stateBadge").textContent = state.currentConfig ? "Stateful" : "No build";
-        $("#stateBadge").className = `status-pill ${state.currentConfig ? "ok" : ""}`;
+        const ok = Boolean(state.result?.ok);
+        $("#resultStatus").textContent = state.result ? (ok ? "Compiler OK" : "Compiler Failed") : state.job ? `${state.job.status}` : "Idle";
+        $("#resultStatus").className = `status-pill ${ok ? "ok" : state.result || state.job?.status === "failed" ? "fail" : ""}`;
+        $("#runtimeStatus").textContent = state.result ? `Runtime ${state.result.runtime?.status || "-"}` : "Runtime -";
+        $("#runtimeStatus").className = `status-pill ${state.result?.runtime?.ok ? "ok" : state.result ? "fail" : ""}`;
+        $("#subtitle").textContent = state.result?.appSpec?.appName ? `${state.result.appSpec.appName} · ${state.result.appSpec.appType}` : state.currentJobId ? `Job ${state.currentJobId.slice(0, 8)}` : "Ready";
+        $("#buildId").textContent = state.currentJobId ? state.currentJobId.slice(0, 12) : "fresh";
+        $("#ambiguityScore").textContent = state.result?.metrics ? `score ${state.result.metrics.ambiguityScore}` : "-";
+        $("#stateBadge").textContent = state.currentJobId ? "Stateful" : "No build";
+        $("#stateBadge").className = `status-pill ${state.currentJobId ? "ok" : ""}`;
+      }
+
+      function renderClarificationPrompt() {
+        const intent = state.result?.intent || {};
+        const questions = intent.clarification_questions?.length ? intent.clarification_questions : intent.clarification_question ? [intent.clarification_question] : [];
+        $("#clarificationPrompt").innerHTML = questions.length
+          ? `<div class="chat-box">
+              <div class="label"><span>Compiler Question</span><span>${escapeHtml(intent.domain || "domain")}</span></div>
+              ${questions.map((question) => `<div class="chat-bubble">${escapeHtml(question)}</div>`).join("")}
+            </div>`
+          : "";
       }
 
       function renderTabs() {
@@ -610,100 +666,233 @@
       }
 
       function renderTabContent() {
-        const result = state.result;
-        if (!result) {
-          $("#content").innerHTML = `<div class="empty">Compile a prompt to inspect compiler output.</div>`;
+        if (!state.result) {
+          $("#content").innerHTML = state.events.length
+            ? `<div class="grid">${tablePanel("Live SSE Events", state.events, [
+              { label: "Event", value: (row) => row.event },
+              { label: "Stage", value: (row) => row.stage },
+              { label: "Time", value: (row) => row.timestamp }
+            ])}</div>`
+            : `<div class="empty">Compile a prompt to inspect AppSpec output.</div>`;
           return;
         }
-        const config = result.config || {};
+        const spec = appSpec();
+        const schema = spec.dataSchema || state.result.dataSchema || { entities: [] };
         const tab = state.activeTab;
         if (tab === "intent") {
           $("#content").innerHTML = `<div class="grid">
-            ${jsonPanel("Intent", config.intent || {})}
-            ${jsonPanel("Ambiguity Plan", result.ambiguity || {}, "half")}
-            ${jsonPanel("Assumptions", config.source?.assumptions || [], "half")}
+            ${domainSummaryPanel()}
+            ${providerSummaryPanel()}
+            ${jsonPanel("AppIntent", state.result.intent || {})}
+            ${jsonPanel("Assumptions", state.result.intent?.assumptions || [], "half")}
+            ${tablePanel("LLM Contribution By Stage", Object.values(state.result.generationMetadata?.stages || {}), [
+              { label: "Stage", value: (row) => row.stage },
+              { label: "Source", value: (row) => row.source },
+              { label: "Provider", value: (row) => row.provider },
+              { label: "Model", value: (row) => row.model },
+              { label: "Latency", value: (row) => `${row.latency_ms || 0}ms` },
+              { label: "Tokens", value: (row) => row.tokens },
+              { label: "Cost", value: (row) => `$${row.cost || 0}` },
+              { label: "Fallback", value: (row) => row.fallback_used ? "Yes" : "No" }
+            ], "half")}
           </div>`;
         } else if (tab === "design") {
           $("#content").innerHTML = `<div class="grid">
-            ${jsonPanel("System Architecture", config.architecture || {})}
-            ${jsonPanel("Evolution", result.evolution || {}, "half")}
-            ${tablePanel("Migration Log", result.evolution?.migrationLog || [], [
-              { label: "Type", value: (row) => row.type },
-              { label: "Target", value: (row) => row.target },
-              { label: "Safety", value: (row) => row.safety },
-              { label: "Description", value: (row) => row.description }
+            ${tablePanel("Pages", spec.pages || [], [
+              { label: "Name", value: (row) => row.name },
+              { label: "Route", value: (row) => row.route },
+              { label: "Layout", value: (row) => row.layout },
+              { label: "Entity", value: (row) => row.boundEntity },
+              { label: "Components", value: (row) => (row.components || []).join(", ") }
             ], "half")}
+            ${tablePanel("Workflow Stubs", spec.workflowStubs || [], [
+              { label: "Name", value: (row) => row.name },
+              { label: "Entity", value: (row) => row.trigger?.entity },
+              { label: "Event", value: (row) => row.trigger?.event },
+              { label: "Integration", value: (row) => row.integration },
+              { label: "Action", value: (row) => row.action }
+            ], "half")}
+            ${jsonPanel("Complete AppSpec", spec)}
           </div>`;
         } else if (tab === "database") {
           $("#content").innerHTML = `<div class="grid">
-            ${tablePanel("Tables", config.database?.tables || [], [
-              { label: "Table", value: (row) => row.name },
-              { label: "Entity", value: (row) => row.entity },
-              { label: "Ownership", value: (row) => row.ownership },
-              { label: "Columns", value: (row) => row.columns.length },
-              { label: "Indexes", value: (row) => row.indexes.length }
+            ${tablePanel("Entities", schema.entities || [], [
+              { label: "Entity", value: (row) => row.name },
+              { label: "Table", value: (row) => row.tableName },
+              { label: "Fields", value: (row) => row.fields?.length },
+              { label: "Relations", value: (row) => row.relations?.length },
+              { label: "Tenant", value: (row) => row.fields?.some((field) => field.name === "tenantId") ? "tenantId" : "missing" }
             ])}
-            ${jsonPanel("Database JSON", config.database || {})}
+            ${jsonPanel("DataSchema JSON", schema)}
           </div>`;
         } else if (tab === "api") {
           $("#content").innerHTML = `<div class="grid">
-            ${tablePanel("Endpoints", config.api?.endpoints || [], [
-              { label: "ID", value: (row) => row.id },
+            ${tablePanel("API Endpoints", spec.apiEndpoints || [], [
               { label: "Method", value: (row) => row.method },
               { label: "Path", value: (row) => row.path },
-              { label: "Auth", value: (row) => row.auth },
-              { label: "Handler", value: (row) => `${row.handler.action}:${row.handler.table || "none"}` }
+              { label: "Entity", value: (row) => row.boundEntity },
+              { label: "Auth", value: (row) => row.authRequired },
+              { label: "Rate Limit", value: (row) => row.rateLimit }
             ])}
-            ${jsonPanel("API JSON", config.api || {})}
+            ${jsonPanel("API JSON", spec.apiEndpoints || [])}
           </div>`;
         } else if (tab === "auth") {
           $("#content").innerHTML = `<div class="grid">
-            ${tablePanel("Roles", config.auth?.roles || [], [
-              { label: "Role", value: (row) => row.id },
-              { label: "Label", value: (row) => row.label },
-              { label: "Privileged", value: (row) => row.privileged },
-              { label: "Default Route", value: (row) => row.defaultRoute }
+            ${jsonPanel("Roles", spec.authRules?.roles || [], "half")}
+            ${tablePanel("Permission Matrix", spec.authRules?.permissionMatrix || [], [
+              { label: "Role", value: (row) => row.role },
+              { label: "Entity", value: (row) => row.entity },
+              { label: "Read", value: (row) => row.read },
+              { label: "Write", value: (row) => row.write },
+              { label: "Delete", value: (row) => row.delete }
             ], "half")}
-            ${jsonPanel("Permission Matrix", config.auth?.permissionMatrix || [], "half")}
+          </div>`;
+        } else if (tab === "integrations") {
+          $("#content").innerHTML = `<div class="grid">
+            ${workflowInsightPanel(spec.workflowStubs || [])}
+            ${tablePanel("Integration Hooks", spec.integrationHooks || [], [
+              { label: "Integration", value: (row) => row.integration },
+              { label: "Trigger", value: (row) => row.trigger },
+              { label: "Action", value: (row) => row.action },
+              { label: "Entity", value: (row) => row.entity }
+            ], "half")}
+            ${tablePanel("Registry", state.integrations?.integrations || [], [
+              { label: "ID", value: (row) => row.id },
+              { label: "Name", value: (row) => row.displayName },
+              { label: "Auth", value: (row) => row.authType },
+              { label: "Implemented", value: (row) => row.implemented },
+              { label: "Actions", value: (row) => row.actions?.map((action) => action.id).join(", ") }
+            ], "half")}
+            ${jsonPanel("Integration Registry JSON", state.integrations || {})}
           </div>`;
         } else if (tab === "validation") {
           $("#content").innerHTML = `<div class="grid">
-            ${tablePanel("Compiler Checks", result.validation?.report?.checks || [], [
-              { label: "Check", value: (row) => row.name },
-              { label: "Status", value: (row) => row.status },
-              { label: "Errors", value: (row) => row.errors },
-              { label: "Warnings", value: (row) => row.warnings }
+            ${tablePanel("Validation Errors", state.result.validation?.errors || [], [
+              { label: "Code", value: (row) => row.errorCode },
+              { label: "Stage", value: (row) => row.stage },
+              { label: "Severity", value: (row) => row.severity },
+              { label: "Message", value: (row) => row.message }
             ])}
-            ${jsonPanel("Validation Report", result.validation || {})}
+            ${jsonPanel("Validation Reports", state.result.validation || {})}
           </div>`;
         } else if (tab === "repair") {
           $("#content").innerHTML = `<div class="grid">
-            ${tablePanel("Repair Actions", result.repairLog || [], [
-              { label: "Pass", value: (row) => row.pass },
-              { label: "Target", value: (row) => row.target },
-              { label: "Action", value: (row) => row.action },
-              { label: "Reason", value: (row) => row.reason }
+            ${tablePanel("Repair Attempts", state.result.repairLog || [], [
+              { label: "Strategy", value: (row) => row.strategy },
+              { label: "Stage", value: (row) => row.stage },
+              { label: "Outcome", value: (row) => row.outcome },
+              { label: "Errors", value: (row) => (row.errorCodes || []).join(", ") }
             ])}
-            ${jsonPanel("Agent Repair Output", result.agents?.agents?.find((agent) => agent.id === "repair_agent") || {})}
+            ${tablePanel("SSE Repair Events", state.events.filter((event) => event.event === "repair_applied"), [
+              { label: "Stage", value: (row) => row.stage },
+              { label: "Time", value: (row) => row.timestamp },
+              { label: "Strategy", value: (row) => row.payload?.strategy },
+              { label: "Outcome", value: (row) => row.payload?.outcome }
+            ])}
           </div>`;
         } else if (tab === "runtime") {
           $("#content").innerHTML = `<div class="grid">
-            ${tablePanel("Runtime Checks", result.runtime?.checks || [], [
+            ${tablePanel("Runtime Checks", state.result.runtime?.checks || [], [
               { label: "Check", value: (row) => row.name },
               { label: "OK", value: (row) => row.ok },
               { label: "Failures", value: (row) => (row.failures || []).join(", ") }
             ])}
-            ${jsonPanel("Runtime Diagnostics", result.runtime || {})}
+            ${jsonPanel("Runtime Diagnostics", state.result.runtime || {})}
           </div>`;
         } else if (tab === "metrics") {
           $("#content").innerHTML = `<div class="grid">
-            ${jsonPanel("Observability", result.observability || {}, "half")}
-            ${jsonPanel("Evaluation", state.evaluation || {}, "half")}
+            ${reviewerDashboardPanel()}
+            ${jsonPanel("Run Metrics", state.result.metrics || {}, "half")}
+            ${jsonPanel("Cost Breakdown", state.result.costBreakdown || {}, "half")}
+            ${jsonPanel("Evaluation", state.evaluation || {})}
           </div>`;
         } else if (tab === "graphs") {
-          $("#content").innerHTML = renderGraphs(result.graphs || {});
-          drawGraph(result.graphs?.[state.activeGraph] || { nodes: [], edges: [] });
+          $("#content").innerHTML = renderGraphs(state.result.graphs || {});
+          drawGraph(state.result.graphs?.[state.activeGraph] || { nodes: [], edges: [] });
         }
+      }
+
+      function domainSummaryPanel() {
+        const intent = state.result?.intent || {};
+        const questions = intent.clarification_questions?.length ? intent.clarification_questions : intent.clarification_question ? [intent.clarification_question] : [];
+        return `<section class="panel">
+          <div class="panel-head">
+            <strong>Why This Domain?</strong>
+            <span class="badge ${intent.clarification_required ? "warning" : "passed"}">${intent.clarification_required ? "clarify" : "ready"}</span>
+          </div>
+          <div class="panel-body">
+            <div class="kv-list">
+              <div class="kv"><span>Domain</span><strong>${escapeHtml(intent.domain || "-")}</strong></div>
+              <div class="kv"><span>Confidence</span><strong>${intent.confidence != null ? `${Math.round(Number(intent.confidence) * 100)}%` : "-"}</strong></div>
+              <div class="kv"><span>Reasoning</span><strong>${escapeHtml(intent.domain_reasoning || "-")}</strong></div>
+              <div class="kv"><span>Clarification Reason</span><strong>${escapeHtml(intent.clarification_reason || "-")}</strong></div>
+            </div>
+            <div style="height: 10px"></div>
+            <div class="label"><span>Evidence</span></div>
+            <div class="pill-row">${(intent.domain_evidence || []).map((item) => `<span class="chip">${escapeHtml(item)}</span>`).join("") || '<span class="chip">none</span>'}</div>
+            ${(intent.clarification_answers || []).length ? `<div style="height: 10px"></div><div class="label"><span>Clarification Answers</span></div><div class="pill-row">${intent.clarification_answers.map((item) => `<span class="chip">${escapeHtml(item)}</span>`).join("")}</div>` : ""}
+            ${questions.length ? `<div style="height: 10px"></div><div class="chat-box">${questions.map((question) => `<div class="chat-bubble">${escapeHtml(question)}</div>`).join("")}</div>` : ""}
+          </div>
+        </section>`;
+      }
+
+      function providerSummaryPanel() {
+        const generation = state.result?.generationMetadata || {};
+        const records = state.result?.costBreakdown?.records || [];
+        const selected = firstProviderRecord();
+        return `<section class="panel">
+          <div class="panel-head">
+            <strong>Provider Transparency</strong>
+            <span class="badge ${generation.fallbackUsed ? "warning" : "passed"}">fallback ${generation.fallbackUsed ? "yes" : "no"}</span>
+          </div>
+          <div class="panel-body">
+            <div class="kv-list">
+              <div class="kv"><span>Provider Used</span><strong>${escapeHtml(selected?.provider || "-")}</strong></div>
+              <div class="kv"><span>Model Used</span><strong>${escapeHtml(selected?.model || "-")}</strong></div>
+              <div class="kv"><span>Source</span><strong>${escapeHtml(selected?.source || "-")}</strong></div>
+              <div class="kv"><span>Provider Chain</span><strong>${escapeHtml((generation.providerChain || selected?.providerChain || []).join(" → ") || "groq → gemini → openrouter")}</strong></div>
+              <div class="kv"><span>Total Cost</span><strong>$${escapeHtml(state.result?.costBreakdown?.estimatedUsd ?? "-")}</strong></div>
+              <div class="kv"><span>Records</span><strong>${records.length}</strong></div>
+            </div>
+          </div>
+        </section>`;
+      }
+
+      function workflowInsightPanel(workflows) {
+        const rows = (workflows || []).map((workflow) => ({
+          name: workflow.name,
+          flow: `${workflow.trigger?.entity || "Record"} ${workflow.trigger?.event || "updated"} -> ${workflow.integration} -> ${workflow.action}`,
+          condition: workflow.trigger?.condition || "always",
+          payload: Object.keys(workflow.payload || {}).join(", ")
+        }));
+        return tablePanel("Integration Workflow View", rows, [
+          { label: "Workflow", value: (row) => row.name },
+          { label: "Flow", value: (row) => row.flow },
+          { label: "Condition", value: (row) => row.condition },
+          { label: "Payload", value: (row) => row.payload }
+        ]);
+      }
+
+      function reviewerDashboardPanel() {
+        const summary = state.evaluation?.summary || state.evaluation?.finalReview?.summary || {};
+        const evalSummary = state.evaluation?.evaluationSummary || {};
+        const domainSummary = state.evaluation?.domainAccuracySummary || {};
+        const display = {
+          evaluationScore: summary.successRate ?? evalSummary.successRate ?? "-",
+          runtimePassRate: summary.runtimePassRate ?? evalSummary.runtimePassRate ?? "-",
+          domainAccuracy: summary.domainAccuracy ?? domainSummary.domainAccuracy ?? "-",
+          repairCount: summary.repairCount ?? evalSummary.repairCount ?? "-",
+          averageLatencyMs: summary.averageLatencyMs ?? evalSummary.averageLatencyMs ?? "-",
+          averageCostUsd: summary.averageCostUsd ?? evalSummary.averageCostUsd ?? "-"
+        };
+        return `<section class="panel">
+          <div class="panel-head"><strong>Reviewer Dashboard</strong><span class="badge passed">reports</span></div>
+          <div class="panel-body">
+            <div class="metrics" style="border:1px solid var(--line);grid-template-columns:repeat(3,minmax(120px,1fr))">
+              ${Object.entries(display).map(([label, value]) => `<div class="metric"><b>${escapeHtml(value)}</b><span>${escapeHtml(label)}</span></div>`).join("")}
+            </div>
+          </div>
+        </section>`;
       }
 
       function renderGraphs(graphs) {
@@ -712,7 +901,8 @@
           apiDependencies: "API",
           rbac: "RBAC",
           pageEndpointMappings: "Pages",
-          runtimeExecution: "Runtime"
+          runtimeExecution: "Runtime",
+          integrationWorkflows: "Workflows"
         };
         return `<div class="grid">
           <section class="panel">
@@ -739,10 +929,10 @@
         if (!svg) return;
         const nodes = (graph.nodes || []).slice(0, 70);
         const edges = (graph.edges || []).filter((edge) => nodes.some((node) => node.id === edge.from) && nodes.some((node) => node.id === edge.to)).slice(0, 110);
+        const positions = {};
         const centerX = 480;
         const centerY = 220;
-        const radius = Math.min(180, 65 + nodes.length * 3);
-        const positions = {};
+        const radius = Math.min(180, 70 + nodes.length * 3);
         nodes.forEach((node, index) => {
           const angle = (Math.PI * 2 * index) / Math.max(1, nodes.length);
           positions[node.id] = { x: centerX + Math.cos(angle) * radius, y: centerY + Math.sin(angle) * radius };
@@ -765,50 +955,81 @@
       }
 
       async function compile() {
-        $("#subtitle").textContent = "Compiling...";
-        const body = {
-          prompt: $("#prompt").value,
-          mode: $("#mode").value,
-          simulate_fault: $("#fault").value,
-          use_state: $("#evolve").checked,
-          previous_config: $("#evolve").checked ? state.currentConfig : null,
-          clarification_response: $("#clarification").value || null
-        };
-        const response = await fetch("/api/compile", {
+        $("#subtitle").textContent = "Starting compiler job...";
+        state.result = null;
+        state.job = null;
+        state.events = [];
+        render();
+        const response = await fetch("/api/generate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body)
+          body: JSON.stringify({
+            prompt: $("#prompt").value,
+            clarification_response: $("#clarification").value || null,
+            use_state: $("#evolve").checked
+          })
         });
-        state.result = await response.json();
-        if (state.result.ok) {
-          state.currentConfig = state.result.config;
-          localStorage.setItem("nlCompiler.currentConfig", JSON.stringify(state.currentConfig));
+        const data = await response.json();
+        state.currentJobId = data.jobId;
+        localStorage.setItem("oneAtlas.currentJobId", data.jobId);
+        streamJob(data.jobId);
+      }
+
+      function streamJob(jobId) {
+        const source = new EventSource(`/api/generate/${jobId}/stream`);
+        for (const eventName of ["stage_start", "stage_complete", "stage_failed", "repair_applied", "generation_complete"]) {
+          source.addEventListener(eventName, async (event) => {
+            const payload = JSON.parse(event.data);
+            state.events.push(payload);
+            if (eventName === "generation_complete") {
+              source.close();
+              await loadJob(jobId);
+            }
+            render();
+          });
         }
-        await loadState();
-        render();
+        source.onerror = async () => {
+          source.close();
+          await loadJob(jobId);
+          render();
+        };
+      }
+
+      async function loadJob(jobId) {
+        const response = await fetch(`/api/generate/${jobId}`);
+        if (!response.ok) return;
+        state.job = await response.json();
+        state.events = state.job.events || state.events;
+        state.result = state.job.result || null;
       }
 
       async function runEval() {
         state.activeTab = "metrics";
         render();
-        const response = await fetch("/api/evaluate");
+        const response = await fetch("/api/evaluation");
         state.evaluation = await response.json();
         render();
       }
 
       async function resetState() {
         await fetch("/api/reset", { method: "POST" });
-        state.currentConfig = null;
+        state.currentJobId = null;
         state.result = null;
-        localStorage.removeItem("nlCompiler.currentConfig");
-        await loadState();
+        state.job = null;
+        state.events = [];
+        localStorage.removeItem("oneAtlas.currentJobId");
         render();
       }
 
       async function loadExamples() {
-        const response = await fetch("/api/examples");
-        const data = await response.json();
-        $("#examples").innerHTML = data.examples.map((example) => `<button class="example ghost" data-example="${escapeHtml(example)}">${escapeHtml(example)}</button>`).join("");
+        const examples = [
+          "Build a CRM for a real estate agency. Agents manage leads, properties, and deals. Admin sees analytics. WhatsApp notifications when a deal closes.",
+          "Task manager for an engineering team. Tasks have due dates, assignees, priorities, and status. Team lead gets a Slack message when a task is overdue.",
+          "Inventory system for a warehouse. Products, stock movements, suppliers. Low stock triggers an email alert.",
+          "E-commerce backend. Products, orders, customers, payments via Stripe. Order confirmation sent via Gmail.",
+          "An app."
+        ];
+        $("#examples").innerHTML = examples.map((example) => `<button class="example ghost" data-example="${escapeHtml(example)}">${escapeHtml(example)}</button>`).join("");
         document.querySelectorAll("[data-example]").forEach((button) => {
           button.addEventListener("click", () => {
             $("#prompt").value = button.dataset.example;
@@ -817,13 +1038,9 @@
         });
       }
 
-      async function loadState() {
-        const response = await fetch("/api/state");
-        const data = await response.json();
-        $("#historyCount").textContent = data.history.length;
-        $("#history").innerHTML = data.history.length
-          ? data.history.slice().reverse().map((item) => `<button class="history-item ghost"><strong>${escapeHtml(item.buildId || "build")}</strong><span>${escapeHtml(item.prompt).slice(0, 82)}</span></button>`).join("")
-          : `<div class="empty" style="padding: 12px">No builds yet</div>`;
+      async function loadIntegrations() {
+        const response = await fetch("/api/integrations");
+        state.integrations = await response.json();
       }
 
       function render() {
@@ -832,14 +1049,20 @@
         renderPipeline();
         renderTabs();
         renderTabContent();
+        renderClarificationPrompt();
+        $("#historyCount").textContent = state.events.length;
+        $("#history").innerHTML = state.events.length
+          ? state.events.slice(-8).reverse().map((event) => `<button class="history-item ghost"><strong>${escapeHtml(event.event)}</strong><span>${escapeHtml(event.stage)} · ${escapeHtml(event.timestamp)}</span></button>`).join("")
+          : `<div class="empty" style="padding: 12px">No stream events yet</div>`;
       }
 
       $("#compile").addEventListener("click", compile);
       $("#eval").addEventListener("click", runEval);
       $("#reset").addEventListener("click", resetState);
 
-      loadExamples();
-      loadState().then(() => {
+      Promise.all([loadExamples(), loadIntegrations()]).then(async () => {
+        if (state.currentJobId) await loadJob(state.currentJobId);
+        render();
         if (!state.result) compile();
       });
     </script>

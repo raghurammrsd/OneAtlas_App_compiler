@@ -1,0 +1,42 @@
+{
+  "intent": {
+    "primary": {"provider": "groq", "model": "llama-3.1-8b-instant"},
+    "fallback": {"provider": "gemini", "model": "gemini-1.5-flash"},
+    "providers": [
+      {"provider": "groq", "model": "llama-3.1-8b-instant"},
+      {"provider": "gemini", "model": "gemini-1.5-flash"},
+      {"provider": "openrouter", "model": "meta-llama/llama-3.1-8b-instruct:free"}
+    ],
+    "routing": {"latencyThresholdMs": 2500, "costThresholdUsd": 0.01, "overrideEnv": "ONEATLAS_INTENT_PROVIDER"}
+  },
+  "schema": {
+    "primary": {"provider": "groq", "model": "llama3-70b-8192"},
+    "fallback": {"provider": "gemini", "model": "gemini-1.5-pro"},
+    "providers": [
+      {"provider": "groq", "model": "llama3-70b-8192"},
+      {"provider": "gemini", "model": "gemini-1.5-pro"},
+      {"provider": "openrouter", "model": "google/gemini-pro-1.5"}
+    ],
+    "routing": {"latencyThresholdMs": 6000, "costThresholdUsd": 0.08, "overrideEnv": "ONEATLAS_SCHEMA_PROVIDER"}
+  },
+  "appspec": {
+    "primary": {"provider": "groq", "model": "llama3-70b-8192"},
+    "fallback": {"provider": "gemini", "model": "gemini-1.5-pro"},
+    "providers": [
+      {"provider": "groq", "model": "llama3-70b-8192"},
+      {"provider": "gemini", "model": "gemini-1.5-pro"},
+      {"provider": "openrouter", "model": "google/gemini-pro-1.5"}
+    ],
+    "routing": {"latencyThresholdMs": 7000, "costThresholdUsd": 0.12, "overrideEnv": "ONEATLAS_APPSPEC_PROVIDER"}
+  },
+  "repair": {
+    "primary": {"provider": "same", "model": "same"},
+    "fallback": {"provider": "gemini", "model": "gemini-1.5-flash"},
+    "providers": [
+      {"provider": "same", "model": "same"},
+      {"provider": "gemini", "model": "gemini-1.5-flash"},
+      {"provider": "openrouter", "model": "meta-llama/llama-3.1-8b-instruct:free"}
+    ],
+    "routing": {"latencyThresholdMs": 5000, "costThresholdUsd": 0.04, "overrideEnv": "ONEATLAS_REPAIR_PROVIDER"}
+  }
+}

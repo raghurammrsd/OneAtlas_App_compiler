@@ -1,0 +1,111 @@
+{
+  "artifacts": {
+    "domainAccuracyReport": "reports/domain_accuracy_report.json",
+    "evaluationLog": "reports/oneatlas_evaluation.json",
+    "finalReviewReport": "reports/final_review_report.json",
+    "liveProviderVerification": "reports/live_provider_verification.json"
+  },
+  "average_cost_usd": 0.001521,
+  "average_latency_ms": 11.02,
+  "domain_accuracy": 100.0,
+  "evaluation_score": 100.0,
+  "generatedAt": "2026-06-02T07:48:56.107450+00:00",
+  "provider_statistics": {
+    "byProvider": {
+      "groq": 36
+    },
+    "byStage": {
+      "appspec": 12,
+      "intent": 12,
+      "schema": 12
+    },
+    "byStatus": {
+      "simulated": 36
+    },
+    "estimatedUsd": 0.016287,
+    "failures": 0,
+    "liveProviderVerification": {
+      "actualProviderCallSucceeded": false,
+      "attemptedProviders": [
+        "gemini",
+        "groq",
+        "openrouter"
+      ],
+      "configuredKeys": {
+        "gemini": true,
+        "groq": false,
+        "openrouter": false
+      },
+      "failureCount": 3,
+      "fallbackBehaviorVerified": true,
+      "finalStatus": "failed",
+      "liveModeForcedForVerification": true,
+      "providerChain": [
+        "groq:llama-3.1-8b-instant",
+        "gemini:gemini-1.5-flash",
+        "openrouter:meta-llama/llama-3.1-8b-instruct:free"
+      ]
+    },
+    "records": 36,
+    "totalTokens": 25006
+  },
+  "remaining_limitations": [
+    "Live provider success depends on GROQ_API_KEY, GEMINI_API_KEY, and OPENROUTER_API_KEY being configured and reachable from the deployment environment.",
+    "Deterministic builders remain the source of executable AppSpec guarantees after provider telemetry is recorded."
+  ],
+  "repair_statistics": {
+    "domainRepairCount": 4,
+    "domainStrategies": {
+      "domain_repair": 4
+    },
+    "evaluationRepairCount": 2,
+    "evaluationStrategies": {
+      "domain_repair": 2
+    },
+    "smokeTests": [
+      {
+        "errorsAfter": [],
+        "name": "structural_repair",
+        "ok": true,
+        "outcomes": [
+          "repaired"
+        ],
+        "strategies": [
+          "structural_repair"
+        ]
+      },
+      {
+        "errorsAfter": [],
+        "name": "field_repair",
+        "ok": true,
+        "outcomes": [
+          "repaired"
+        ],
+        "strategies": [
+          "field_repair"
+        ]
+      },
+      {
+        "errorsAfter": [],
+        "name": "consistency_repair",
+        "ok": true,
+        "outcomes": [
+          "repaired"
+        ],
+        "strategies": [
+          "consistency_repair"
+        ]
+      }
+    ],
+    "totalRepairCount": 6
+  },
+  "runtime_pass_rate": 100.0,
+  "test_command": "/Library/Frameworks/Python.framework/Versions/3.13/bin/python3 -m unittest discover -s tests",
+  "test_summary": {
+    "command": "/Library/Frameworks/Python.framework/Versions/3.13/bin/python3 -m unittest discover -s tests",
+    "outputPreview": "..............................\n----------------------------------------------------------------------\nRan 30 tests in 0.375s\n\nOK\n",
+    "passed": true,
+    "returnCode": 0
+  },
+  "tests_passed": true
+}

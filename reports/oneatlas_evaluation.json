@@ -1,0 +1,1089 @@
+{
+  "costQualityTradeoff": {
+    "default": "The current run uses deterministic local compilation and simulated provider accounting, giving low latency and stable output while preserving provider/model cost records.",
+    "repairPolicy": "Local structural/field/consistency repairs are attempted before any provider escalation.",
+    "strictModeNext": "Live provider calls can be enabled with ONEATLAS_LIVE_AI=1; validation and repair still gate every stage before downstream use."
+  },
+  "repairSmokeTests": [
+    {
+      "errorsAfter": [],
+      "name": "structural_repair",
+      "ok": true,
+      "outcomes": [
+        "repaired"
+      ],
+      "strategies": [
+        "structural_repair"
+      ]
+    },
+    {
+      "errorsAfter": [],
+      "name": "field_repair",
+      "ok": true,
+      "outcomes": [
+        "repaired"
+      ],
+      "strategies": [
+        "field_repair"
+      ]
+    },
+    {
+      "errorsAfter": [],
+      "name": "consistency_repair",
+      "ok": true,
+      "outcomes": [
+        "repaired"
+      ],
+      "strategies": [
+        "consistency_repair"
+      ]
+    }
+  ],
+  "results": [
+    {
+      "ambiguityScore": 0.2,
+      "assumptions": [
+        "All generated entities are tenant-scoped with tenantId for multi-tenant safety.",
+        "Conflicting domains detected (crm, real_estate); Real Estate was selected as the MVP shell and other domains are modeled as modules."
+      ],
+      "category": "standard",
+      "clarificationRequired": false,
+      "estimatedTokenCostUsd": 0.002122,
+      "failureTypes": [],
+      "id": "standard_01",
+      "integrationsCorrectlyDetected": true,
+      "integrationsDetected": [
+        "whatsapp"
+      ],
+      "integrationsExpected": [
+        "whatsapp"
+      ],
+      "latencyMs": 17.76,
+      "prompt": "Build a CRM for a real estate agency. Agents manage leads, properties, and deals. Admin sees analytics. WhatsApp notifications when a deal closes.",
+      "providerFailures": [],
+      "providerRecords": [
+        {
+          "attempt": 1,
+          "costUsd": 3e-06,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama-3.1-8b-instant",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama-3.1-8b-instant",
+            "gemini:gemini-1.5-flash",
+            "openrouter:meta-llama/llama-3.1-8b-instruct:free"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "intent",
+          "status": "simulated",
+          "tokens": 43
+        },
+        {
+          "attempt": 1,
+          "costUsd": 0.000206,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama3-70b-8192",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama3-70b-8192",
+            "gemini:gemini-1.5-pro",
+            "openrouter:google/gemini-pro-1.5"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "schema",
+          "status": "simulated",
+          "tokens": 312
+        },
+        {
+          "attempt": 1,
+          "costUsd": 0.001913,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama3-70b-8192",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama3-70b-8192",
+            "gemini:gemini-1.5-pro",
+            "openrouter:google/gemini-pro-1.5"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "appspec",
+          "status": "simulated",
+          "tokens": 2899
+        }
+      ],
+      "repairCount": 1,
+      "repairStrategies": [
+        "domain_repair"
+      ],
+      "retryCount": 0,
+      "runtimePassed": true,
+      "stageFailed": null,
+      "success": true
+    },
+    {
+      "ambiguityScore": 0.2,
+      "assumptions": [
+        "All generated entities are tenant-scoped with tenantId for multi-tenant safety.",
+        "Default admin/member RBAC is included for safe production execution."
+      ],
+      "category": "standard",
+      "clarificationRequired": false,
+      "estimatedTokenCostUsd": 0.001267,
+      "failureTypes": [],
+      "id": "standard_02",
+      "integrationsCorrectlyDetected": true,
+      "integrationsDetected": [
+        "slack"
+      ],
+      "integrationsExpected": [
+        "slack"
+      ],
+      "latencyMs": 15.68,
+      "prompt": "Task manager for an engineering team. Tasks have due dates, assignees, priorities, and status. Team lead gets a Slack message when a task is overdue.",
+      "providerFailures": [],
+      "providerRecords": [
+        {
+          "attempt": 1,
+          "costUsd": 3e-06,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama-3.1-8b-instant",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama-3.1-8b-instant",
+            "gemini:gemini-1.5-flash",
+            "openrouter:meta-llama/llama-3.1-8b-instruct:free"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "intent",
+          "status": "simulated",
+          "tokens": 44
+        },
+        {
+          "attempt": 1,
+          "costUsd": 0.000147,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama3-70b-8192",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama3-70b-8192",
+            "gemini:gemini-1.5-pro",
+            "openrouter:google/gemini-pro-1.5"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "schema",
+          "status": "simulated",
+          "tokens": 223
+        },
+        {
+          "attempt": 1,
+          "costUsd": 0.001117,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama3-70b-8192",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama3-70b-8192",
+            "gemini:gemini-1.5-pro",
+            "openrouter:google/gemini-pro-1.5"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "appspec",
+          "status": "simulated",
+          "tokens": 1692
+        }
+      ],
+      "repairCount": 0,
+      "repairStrategies": [],
+      "retryCount": 0,
+      "runtimePassed": true,
+      "stageFailed": null,
+      "success": true
+    },
+    {
+      "ambiguityScore": 0.2,
+      "assumptions": [
+        "All generated entities are tenant-scoped with tenantId for multi-tenant safety.",
+        "Conflicting domains detected (inventory, logistics, manufacturing, restaurant); Inventory was selected as the MVP shell and other domains are modeled as modules.",
+        "Default admin/member RBAC is included for safe production execution."
+      ],
+      "category": "standard",
+      "clarificationRequired": false,
+      "estimatedTokenCostUsd": 0.001495,
+      "failureTypes": [],
+      "id": "standard_03",
+      "integrationsCorrectlyDetected": true,
+      "integrationsDetected": [
+        "gmail"
+      ],
+      "integrationsExpected": [
+        "gmail"
+      ],
+      "latencyMs": 12.71,
+      "prompt": "Inventory system for a warehouse. Products, stock movements, suppliers. Low stock triggers an email alert.",
+      "providerFailures": [],
+      "providerRecords": [
+        {
+          "attempt": 1,
+          "costUsd": 2e-06,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama-3.1-8b-instant",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama-3.1-8b-instant",
+            "gemini:gemini-1.5-flash",
+            "openrouter:meta-llama/llama-3.1-8b-instruct:free"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "intent",
+          "status": "simulated",
+          "tokens": 33
+        },
+        {
+          "attempt": 1,
+          "costUsd": 0.000211,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama3-70b-8192",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama3-70b-8192",
+            "gemini:gemini-1.5-pro",
+            "openrouter:google/gemini-pro-1.5"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "schema",
+          "status": "simulated",
+          "tokens": 320
+        },
+        {
+          "attempt": 1,
+          "costUsd": 0.001282,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama3-70b-8192",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama3-70b-8192",
+            "gemini:gemini-1.5-pro",
+            "openrouter:google/gemini-pro-1.5"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "appspec",
+          "status": "simulated",
+          "tokens": 1942
+        }
+      ],
+      "repairCount": 0,
+      "repairStrategies": [],
+      "retryCount": 0,
+      "runtimePassed": true,
+      "stageFailed": null,
+      "success": true
+    },
+    {
+      "ambiguityScore": 0.2,
+      "assumptions": [
+        "All generated entities are tenant-scoped with tenantId for multi-tenant safety."
+      ],
+      "category": "standard",
+      "clarificationRequired": false,
+      "estimatedTokenCostUsd": 0.001066,
+      "failureTypes": [],
+      "id": "standard_04",
+      "integrationsCorrectlyDetected": true,
+      "integrationsDetected": [
+        "slack"
+      ],
+      "integrationsExpected": [
+        "slack"
+      ],
+      "latencyMs": 13.5,
+      "prompt": "HR tool for a 50-person company. Track employees, leave requests, and performance reviews. Notify manager on Slack when leave is approved.",
+      "providerFailures": [],
+      "providerRecords": [
+        {
+          "attempt": 1,
+          "costUsd": 3e-06,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama-3.1-8b-instant",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama-3.1-8b-instant",
+            "gemini:gemini-1.5-flash",
+            "openrouter:meta-llama/llama-3.1-8b-instruct:free"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "intent",
+          "status": "simulated",
+          "tokens": 41
+        },
+        {
+          "attempt": 1,
+          "costUsd": 0.000145,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama3-70b-8192",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama3-70b-8192",
+            "gemini:gemini-1.5-pro",
+            "openrouter:google/gemini-pro-1.5"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "schema",
+          "status": "simulated",
+          "tokens": 219
+        },
+        {
+          "attempt": 1,
+          "costUsd": 0.000918,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama3-70b-8192",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama3-70b-8192",
+            "gemini:gemini-1.5-pro",
+            "openrouter:google/gemini-pro-1.5"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "appspec",
+          "status": "simulated",
+          "tokens": 1390
+        }
+      ],
+      "repairCount": 0,
+      "repairStrategies": [],
+      "retryCount": 0,
+      "runtimePassed": true,
+      "stageFailed": null,
+      "success": true
+    },
+    {
+      "ambiguityScore": 0.2,
+      "assumptions": [
+        "All generated entities are tenant-scoped with tenantId for multi-tenant safety.",
+        "Conflicting domains detected (ecommerce, inventory, restaurant); E-Commerce was selected as the MVP shell and other domains are modeled as modules.",
+        "Default admin/member RBAC is included for safe production execution."
+      ],
+      "category": "standard",
+      "clarificationRequired": false,
+      "estimatedTokenCostUsd": 0.001818,
+      "failureTypes": [],
+      "id": "standard_05",
+      "integrationsCorrectlyDetected": true,
+      "integrationsDetected": [
+        "gmail",
+        "stripe"
+      ],
+      "integrationsExpected": [
+        "stripe",
+        "gmail"
+      ],
+      "latencyMs": 11.36,
+      "prompt": "E-commerce backend. Products, orders, customers, payments via Stripe. Order confirmation sent via Gmail.",
+      "providerFailures": [],
+      "providerRecords": [
+        {
+          "attempt": 1,
+          "costUsd": 2e-06,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama-3.1-8b-instant",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama-3.1-8b-instant",
+            "gemini:gemini-1.5-flash",
+            "openrouter:meta-llama/llama-3.1-8b-instruct:free"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "intent",
+          "status": "simulated",
+          "tokens": 33
+        },
+        {
+          "attempt": 1,
+          "costUsd": 0.000205,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama3-70b-8192",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama3-70b-8192",
+            "gemini:gemini-1.5-pro",
+            "openrouter:google/gemini-pro-1.5"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "schema",
+          "status": "simulated",
+          "tokens": 310
+        },
+        {
+          "attempt": 1,
+          "costUsd": 0.001611,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama3-70b-8192",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama3-70b-8192",
+            "gemini:gemini-1.5-pro",
+            "openrouter:google/gemini-pro-1.5"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "appspec",
+          "status": "simulated",
+          "tokens": 2441
+        }
+      ],
+      "repairCount": 0,
+      "repairStrategies": [],
+      "retryCount": 0,
+      "runtimePassed": true,
+      "stageFailed": null,
+      "success": true
+    },
+    {
+      "ambiguityScore": 0.2,
+      "assumptions": [
+        "All generated entities are tenant-scoped with tenantId for multi-tenant safety.",
+        "Domain repair removed entities that conflicted with the detected domain and restored required domain records."
+      ],
+      "category": "standard",
+      "clarificationRequired": false,
+      "estimatedTokenCostUsd": 0.001276,
+      "failureTypes": [],
+      "id": "standard_06",
+      "integrationsCorrectlyDetected": true,
+      "integrationsDetected": [
+        "whatsapp"
+      ],
+      "integrationsExpected": [
+        "whatsapp"
+      ],
+      "latencyMs": 12.07,
+      "prompt": "Event management platform. Organizers create events, attendees register, QR check-in at the door. Confirmation via WhatsApp.",
+      "providerFailures": [],
+      "providerRecords": [
+        {
+          "attempt": 1,
+          "costUsd": 2e-06,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama-3.1-8b-instant",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama-3.1-8b-instant",
+            "gemini:gemini-1.5-flash",
+            "openrouter:meta-llama/llama-3.1-8b-instruct:free"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "intent",
+          "status": "simulated",
+          "tokens": 38
+        },
+        {
+          "attempt": 1,
+          "costUsd": 0.000152,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama3-70b-8192",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama3-70b-8192",
+            "gemini:gemini-1.5-pro",
+            "openrouter:google/gemini-pro-1.5"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "schema",
+          "status": "simulated",
+          "tokens": 230
+        },
+        {
+          "attempt": 1,
+          "costUsd": 0.001122,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama3-70b-8192",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama3-70b-8192",
+            "gemini:gemini-1.5-pro",
+            "openrouter:google/gemini-pro-1.5"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "appspec",
+          "status": "simulated",
+          "tokens": 1700
+        }
+      ],
+      "repairCount": 1,
+      "repairStrategies": [
+        "domain_repair"
+      ],
+      "retryCount": 0,
+      "runtimePassed": true,
+      "stageFailed": null,
+      "success": true
+    },
+    {
+      "ambiguityScore": 0.2,
+      "assumptions": [
+        "All generated entities are tenant-scoped with tenantId for multi-tenant safety.",
+        "Default admin/member RBAC is included for safe production execution."
+      ],
+      "category": "standard",
+      "clarificationRequired": false,
+      "estimatedTokenCostUsd": 0.001276,
+      "failureTypes": [],
+      "id": "standard_07",
+      "integrationsCorrectlyDetected": true,
+      "integrationsDetected": [
+        "google_sheets",
+        "jira"
+      ],
+      "integrationsExpected": [
+        "jira",
+        "google_sheets"
+      ],
+      "latencyMs": 11.48,
+      "prompt": "Project tracker. Projects, milestones, tasks. Sync tasks to Jira. Update a Google Sheet with weekly progress.",
+      "providerFailures": [],
+      "providerRecords": [
+        {
+          "attempt": 1,
+          "costUsd": 2e-06,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama-3.1-8b-instant",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama-3.1-8b-instant",
+            "gemini:gemini-1.5-flash",
+            "openrouter:meta-llama/llama-3.1-8b-instruct:free"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "intent",
+          "status": "simulated",
+          "tokens": 34
+        },
+        {
+          "attempt": 1,
+          "costUsd": 0.000157,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama3-70b-8192",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama3-70b-8192",
+            "gemini:gemini-1.5-pro",
+            "openrouter:google/gemini-pro-1.5"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "schema",
+          "status": "simulated",
+          "tokens": 238
+        },
+        {
+          "attempt": 1,
+          "costUsd": 0.001117,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama3-70b-8192",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama3-70b-8192",
+            "gemini:gemini-1.5-pro",
+            "openrouter:google/gemini-pro-1.5"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "appspec",
+          "status": "simulated",
+          "tokens": 1692
+        }
+      ],
+      "repairCount": 0,
+      "repairStrategies": [],
+      "retryCount": 0,
+      "runtimePassed": true,
+      "stageFailed": null,
+      "success": true
+    },
+    {
+      "ambiguityScore": 0.8,
+      "assumptions": [
+        "All generated entities are tenant-scoped with tenantId for multi-tenant safety.",
+        "Default admin/member RBAC is included for safe production execution.",
+        "Prompt is vague, so the compiler selected a safe authenticated internal-tool MVP."
+      ],
+      "category": "edge",
+      "clarificationRequired": true,
+      "estimatedTokenCostUsd": 0.000695,
+      "failureTypes": [],
+      "id": "edge_01",
+      "integrationsCorrectlyDetected": true,
+      "integrationsDetected": [],
+      "integrationsExpected": [],
+      "latencyMs": 5.3,
+      "prompt": "An app.",
+      "providerFailures": [],
+      "providerRecords": [
+        {
+          "attempt": 1,
+          "costUsd": 0.0,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama-3.1-8b-instant",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama-3.1-8b-instant",
+            "gemini:gemini-1.5-flash",
+            "openrouter:meta-llama/llama-3.1-8b-instruct:free"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "intent",
+          "status": "simulated",
+          "tokens": 8
+        },
+        {
+          "attempt": 1,
+          "costUsd": 0.000156,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama3-70b-8192",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama3-70b-8192",
+            "gemini:gemini-1.5-pro",
+            "openrouter:google/gemini-pro-1.5"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "schema",
+          "status": "simulated",
+          "tokens": 237
+        },
+        {
+          "attempt": 1,
+          "costUsd": 0.000539,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama3-70b-8192",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama3-70b-8192",
+            "gemini:gemini-1.5-pro",
+            "openrouter:google/gemini-pro-1.5"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "appspec",
+          "status": "simulated",
+          "tokens": 817
+        }
+      ],
+      "repairCount": 0,
+      "repairStrategies": [],
+      "retryCount": 0,
+      "runtimePassed": true,
+      "stageFailed": null,
+      "success": true
+    },
+    {
+      "ambiguityScore": 0.2,
+      "assumptions": [
+        "All generated entities are tenant-scoped with tenantId for multi-tenant safety.",
+        "Conflicting domains detected (content_platform, hospital); Content Platform was selected as the MVP shell and other domains are modeled as modules.",
+        "Default admin/member RBAC is included for safe production execution.",
+        "Doctor-focused Notion-style request is modeled as a content workspace with patient-linked private notes."
+      ],
+      "category": "edge",
+      "clarificationRequired": false,
+      "estimatedTokenCostUsd": 0.001572,
+      "failureTypes": [],
+      "id": "edge_02",
+      "integrationsCorrectlyDetected": true,
+      "integrationsDetected": [],
+      "integrationsExpected": [],
+      "latencyMs": 7.95,
+      "prompt": "Build something like Notion for doctors.",
+      "providerFailures": [],
+      "providerRecords": [
+        {
+          "attempt": 1,
+          "costUsd": 1e-06,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama-3.1-8b-instant",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama-3.1-8b-instant",
+            "gemini:gemini-1.5-flash",
+            "openrouter:meta-llama/llama-3.1-8b-instruct:free"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "intent",
+          "status": "simulated",
+          "tokens": 17
+        },
+        {
+          "attempt": 1,
+          "costUsd": 0.000211,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama3-70b-8192",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama3-70b-8192",
+            "gemini:gemini-1.5-pro",
+            "openrouter:google/gemini-pro-1.5"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "schema",
+          "status": "simulated",
+          "tokens": 319
+        },
+        {
+          "attempt": 1,
+          "costUsd": 0.00136,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama3-70b-8192",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama3-70b-8192",
+            "gemini:gemini-1.5-pro",
+            "openrouter:google/gemini-pro-1.5"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "appspec",
+          "status": "simulated",
+          "tokens": 2061
+        }
+      ],
+      "repairCount": 0,
+      "repairStrategies": [],
+      "retryCount": 0,
+      "runtimePassed": true,
+      "stageFailed": null,
+      "success": true
+    },
+    {
+      "ambiguityScore": 0.65,
+      "assumptions": [
+        "All generated entities are tenant-scoped with tenantId for multi-tenant safety.",
+        "Over-scoped request reduced to MVP; deferred capabilities: file_uploads, marketplace, native_mobile, real_time_chat.",
+        "Prompt is vague, so the compiler selected a safe authenticated internal-tool MVP."
+      ],
+      "category": "edge",
+      "clarificationRequired": true,
+      "estimatedTokenCostUsd": 0.00176,
+      "failureTypes": [],
+      "id": "edge_03",
+      "integrationsCorrectlyDetected": true,
+      "integrationsDetected": [
+        "stripe"
+      ],
+      "integrationsExpected": [
+        "stripe"
+      ],
+      "latencyMs": 11.98,
+      "prompt": "A platform with login, payments, roles, real-time chat, file uploads, native mobile, analytics, and a marketplace.",
+      "providerFailures": [],
+      "providerRecords": [
+        {
+          "attempt": 1,
+          "costUsd": 2e-06,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama-3.1-8b-instant",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama-3.1-8b-instant",
+            "gemini:gemini-1.5-flash",
+            "openrouter:meta-llama/llama-3.1-8b-instruct:free"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "intent",
+          "status": "simulated",
+          "tokens": 35
+        },
+        {
+          "attempt": 1,
+          "costUsd": 0.000188,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama3-70b-8192",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama3-70b-8192",
+            "gemini:gemini-1.5-pro",
+            "openrouter:google/gemini-pro-1.5"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "schema",
+          "status": "simulated",
+          "tokens": 285
+        },
+        {
+          "attempt": 1,
+          "costUsd": 0.00157,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama3-70b-8192",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama3-70b-8192",
+            "gemini:gemini-1.5-pro",
+            "openrouter:google/gemini-pro-1.5"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "appspec",
+          "status": "simulated",
+          "tokens": 2379
+        }
+      ],
+      "repairCount": 0,
+      "repairStrategies": [],
+      "retryCount": 0,
+      "runtimePassed": true,
+      "stageFailed": null,
+      "success": true
+    },
+    {
+      "ambiguityScore": 0.65,
+      "assumptions": [
+        "All generated entities are tenant-scoped with tenantId for multi-tenant safety.",
+        "Default admin/member RBAC is included for safe production execution.",
+        "Prompt is vague, so the compiler selected a safe authenticated internal-tool MVP."
+      ],
+      "category": "edge",
+      "clarificationRequired": true,
+      "estimatedTokenCostUsd": 0.001027,
+      "failureTypes": [],
+      "id": "edge_04",
+      "integrationsCorrectlyDetected": true,
+      "integrationsDetected": [],
+      "integrationsExpected": [],
+      "latencyMs": 8.59,
+      "prompt": "A CRM but also a project manager but also an invoicing tool.",
+      "providerFailures": [],
+      "providerRecords": [
+        {
+          "attempt": 1,
+          "costUsd": 1e-06,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama-3.1-8b-instant",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama-3.1-8b-instant",
+            "gemini:gemini-1.5-flash",
+            "openrouter:meta-llama/llama-3.1-8b-instruct:free"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "intent",
+          "status": "simulated",
+          "tokens": 22
+        },
+        {
+          "attempt": 1,
+          "costUsd": 0.000192,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama3-70b-8192",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama3-70b-8192",
+            "gemini:gemini-1.5-pro",
+            "openrouter:google/gemini-pro-1.5"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "schema",
+          "status": "simulated",
+          "tokens": 291
+        },
+        {
+          "attempt": 1,
+          "costUsd": 0.000834,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama3-70b-8192",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama3-70b-8192",
+            "gemini:gemini-1.5-pro",
+            "openrouter:google/gemini-pro-1.5"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "appspec",
+          "status": "simulated",
+          "tokens": 1264
+        }
+      ],
+      "repairCount": 0,
+      "repairStrategies": [],
+      "retryCount": 0,
+      "runtimePassed": true,
+      "stageFailed": null,
+      "success": true
+    },
+    {
+      "ambiguityScore": 0.75,
+      "assumptions": [
+        "All generated entities are tenant-scoped with tenantId for multi-tenant safety.",
+        "Default admin/member RBAC is included for safe production execution.",
+        "Prompt is vague, so the compiler selected a safe authenticated internal-tool MVP.",
+        "The vague modifier 'smart' is implemented as deterministic AI task prioritization metadata in the MVP."
+      ],
+      "category": "edge",
+      "clarificationRequired": true,
+      "estimatedTokenCostUsd": 0.000913,
+      "failureTypes": [],
+      "id": "edge_05",
+      "integrationsCorrectlyDetected": true,
+      "integrationsDetected": [],
+      "integrationsExpected": [],
+      "latencyMs": 7.23,
+      "prompt": "Task manager, but make it smart.",
+      "providerFailures": [],
+      "providerRecords": [
+        {
+          "attempt": 1,
+          "costUsd": 1e-06,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama-3.1-8b-instant",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama-3.1-8b-instant",
+            "gemini:gemini-1.5-flash",
+            "openrouter:meta-llama/llama-3.1-8b-instruct:free"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "intent",
+          "status": "simulated",
+          "tokens": 15
+        },
+        {
+          "attempt": 1,
+          "costUsd": 0.000197,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama3-70b-8192",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama3-70b-8192",
+            "gemini:gemini-1.5-pro",
+            "openrouter:google/gemini-pro-1.5"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "schema",
+          "status": "simulated",
+          "tokens": 299
+        },
+        {
+          "attempt": 1,
+          "costUsd": 0.000715,
+          "error": null,
+          "fallbackUsed": false,
+          "latencyMs": 0.0,
+          "model": "llama3-70b-8192",
+          "provider": "groq",
+          "providerChain": [
+            "groq:llama3-70b-8192",
+            "gemini:gemini-1.5-pro",
+            "openrouter:google/gemini-pro-1.5"
+          ],
+          "source": "deterministic_fallback",
+          "stage": "appspec",
+          "status": "simulated",
+          "tokens": 1083
+        }
+      ],
+      "repairCount": 0,
+      "repairStrategies": [],
+      "retryCount": 0,
+      "runtimePassed": true,
+      "stageFailed": null,
+      "success": true
+    }
+  ],
+  "summary": {
+    "averageCostUsd": 0.001357,
+    "averageLatencyMs": 11.3,
+    "edgeSuccessRate": 100.0,
+    "failureCount": 0,
+    "failures": 0,
+    "integrationDetectionRate": 100.0,
+    "mostCommonFailureType": null,
+    "providerStatistics": {
+      "byProvider": {
+        "groq": 36
+      },
+      "byStage": {
+        "appspec": 12,
+        "intent": 12,
+        "schema": 12
+      },
+      "byStatus": {
+        "simulated": 36
+      },
+      "estimatedUsd": 0.016287,
+      "failures": 0,
+      "records": 36,
+      "totalTokens": 25006
+    },
+    "repairCount": 2,
+    "repairStrategyCounts": {
+      "domain_repair": 2
+    },
+    "runtimePassRate": 100.0,
+    "standardSuccessRate": 100.0,
+    "successRate": 100.0,
+    "successes": 12,
+    "total": 12,
+    "weakestStage": null
+  },
+  "summaryText": "Ran 12 OneAtlas evaluation prompts: 12 succeeded and 0 failed, for a 100.0% success rate. Runtime pass rate was 100.0%, and integration detection was 100.0%. Total repair actions: 2. Average latency was 11.3 ms with average estimated provider cost $0.001357. Most common failure type: none; weakest stage: none. Next concrete fix: add live constrained-decoding adapters for the provider classes and feed malformed provider responses into the same repair harness during CI."
+}
